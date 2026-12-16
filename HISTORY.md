@@ -1,5 +1,15 @@
 # Development & Verification History
 
+## `v1.0.2` (2026-12-17) — Coauthor Metadata, Manuscript Polish & TikZ Geometric Figures
+
+- **Coauthor attribution:** Added coauthor **Shibo Zheng** (`2023151610075@stu.scu.edu.cn`, ORCID `0009-0006-4347-0098`) across `paper/main.tex` (`\author` and `pdfauthor`), `CITATION.cff`, `.zenodo.json`, and `README.md` (already present in `LICENSE`).
+- **Manuscript writing & notation polish (zero changes to SHA-pinned `code/` or `logs/`):**
+  - Tightened the Abstract and replaced the fixed-point floor slip `+\lfloor c_{\mathrm{lo}}/2\rfloor` with the exact real-valued surplus `+\frac{c}{2}(b_{\mathrm{poly}} - w_P(u))`.
+  - Standardized semidirect product notation to $\mathbb{R}^2 \rtimes O(2)$ / $\mathbb{R}^2 \rtimes SO(2)$, introduced $M_+$ alongside $M_\pm$ in the opening paragraph, and unified norm and worm-index notation.
+  - Eliminated symbol overloads in Lemma 5.1 (pentagon vertices $A_0, \dots, A_4$) and Lemma 5.3 (normalized multiaffine coordinates $z \in [-1,1]^{4N_B}$, pre-rotated vertices $v_a^{(0)}$, explicit vertex indices $P_{t_{2,i}}, P_{b_{2,i}}$), and introduced the three sound branch-and-bound operations (leaf certification, closed-overlap contraction, exact bisection) directly before Proposition 5.4.
+  - Added two pure-TikZ vector figures (**Figure 1**: exact-scale witness gallery + six-region $\phi_T$ partition bar; **Figure 2**: geometry of the Broadworm Width-Deficit Certificate, Lemma 5.2), added **Section 6 (Concluding Remarks)**, and refined Tables 1, 2, and 4.
+  - Rebuilt 13-page `paper/main.pdf` (`0 errors, 0 warnings, 0 overfull hboxes`) with `make sha256` unchanged (8/8 OK).
+
 ## `v1.0.1` (2026-12-17) — Independent Second-Machine Reproduction, Review Refinements & `M_+` Corollary
 
 ### Independent Audit & Second-Machine Reproduction (PR #1, by `87Bond`)
@@ -11,7 +21,6 @@
 - Added **Corollary 1.2** ($M_+ \ge M_\pm \ge 0.240000000000$ for orientation-preserving $SE(2)$ convex universal covers) to `paper/main.tex` and `README.md`.
 - Updated `README.md` badges (linking `Verification: 100% Certified` to `logs/` and adding the GitHub Actions CI badge) and added an explicit provenance note documenting the archived server log headers vs `make verify-all-logged`.
 - Recompiled `paper/main.pdf` (0 errors, 0 warnings, 0 overfull hboxes) with `SHA256SUMS` completely unchanged (8/8 OK).
-- Added coauthor **Shibo Zheng** (`2023151610075@stu.scu.edu.cn`, ORCID `0009-0006-4347-0098`) across `paper/main.tex` (`\author` and `pdfauthor`), `CITATION.cff`, `.zenodo.json`, and `README.md` (already present in `LICENSE`), and rebuilt `paper/main.pdf`.
 
 ## `v1.0.0` (2026-12-16) — Complete Exhaustive Certification of $\alpha = M_{\pm} \ge 0.240000000000$
 
