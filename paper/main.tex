@@ -62,13 +62,13 @@ We present a self-contained analytical and zero-floating-point computer-assisted
 \[
   \alpha = M_{\pm} \;\ge\; 0.240000000000
 \]
-for the minimum area of a planar convex universal cover for all unit-length rectifiable arcs under the full Euclidean isometry group $E(2) = O(2) \ltimes \R^2$ (allowing translations, rotations, and reflections). This crosses the $0.24$ threshold for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the theoretical minimum-area ceiling ($\approx 0.23943903$) of Keller's four-worm witness family $\{L, T, \UK, \CK\}$. Our proof uses an explicit finite witness family $\W_{26}$ of $26$ unit-length polygonal arcs---consisting of $L, T, \UK, \CK$, a right-angle square stapler worm $\Usq$ with $D_4$-symmetric convex hull, an explicit $24$-segment rational broadworm $\Wcal$ certified to have minimum width $\bpoly \ge 0.438683098484$, and $20$ rational-parameter achiral arch cap-worms---and combines three geometric mechanisms inside a single overflow-asserted signed $128$-bit integer (\texttt{\_\_int128}) verifier (\texttt{code/seal\_02400\_exact.cpp}):
+for the minimum area of a planar convex universal cover for all unit-length rectifiable arcs under the full Euclidean isometry group $E(2) = O(2) \ltimes \R^2$ (allowing translations, rotations, and reflections). This crosses the $0.24$ threshold for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the area ($\approx 0.23943903$) of the best numerical placement of Keller's four-worm witness family $\{L, T, \UK, \CK\}$. Our proof uses an explicit finite witness family $\W_{26}$ of $26$ unit-length polygonal arcs---consisting of $L, T, \UK, \CK$, a right-angle square stapler worm $\Usq$ with $D_4$-symmetric convex hull, an explicit $24$-segment rational broadworm $\Wcal$ certified to have minimum width $\bpoly \ge 0.438683098484$, and $20$ rational-parameter achiral arch cap-worms---and combines three geometric mechanisms inside a single overflow-asserted signed $128$-bit integer (\texttt{\_\_int128}) verifier (\texttt{code/seal\_02400\_exact.cpp}):
 \begin{enumerate}[label=(\Alph*), leftmargin=2.0em, itemsep=1pt, topsep=2pt]
   \item \emph{Middle regime via $1$D slabs and $3$D joint mixed-area octree.} On the folded middle $67.5\%$ of the triangle orientation domain ($\phi_T \in [0.170, 0.877197551196]$), nine rational arch cap-worms certify $\theta \in [0.220, \pi/6]$ to $\ge 0.240044418305$ via $1$D Minkowski mixed-area grids, while $11$ dedicated arch cap-worms certify the transition band $\theta \in [0.170, 0.220]$ via an exhaustive $3$D joint mixed-area octree over $(\theta, t_{T,x}, t_{T,y})$ ($48{,}499$ exact $3$D leaves, sealed in $3.84\text{\,s}$).
   \item \emph{Broadworm Width-Deficit Certificate (Lemma~\ref{lem:wdef}).} In the $9$D branch-and-bound search on the narrow slivers $\phi_T \in [0, 0.170] \cup [0.877197551196, \pi/3]$, whenever a certified polygon $P = \conv(\Pcal)$ has supporting top and bottom caps along a unit direction $u$ with width $w_P(u) < \bpoly$, forcing $C' \supseteq P$ to accommodate $\Wcal$ adds an exact multiaffine linear area surplus $+\lfloor c_{\mathrm{lo}}/2\rfloor(\bpoly - (P_{t_2} - P_{b_2})\cdot u)$ derived from pairwise interior-disjoint outer triangles.
   \item \emph{Coupled $9$D $\to$ Lazy-$12$D multiaffine lifting.} Boxes localized to Keller's four-worm valley lazily activate the fifth worm $\Usq$ over its full $D_4$-reduced domain $[0, \pi/2] \times [-X_{\max}, X_{\max}] \times [-Y_{\max}, Y_{\max}]$ and certify via square-free degree-$2$ multiaffine shoelace combinations.
 \end{enumerate}
-The entire exhaustive certification spans $9$ $1$D mixed-area slabs and $60{,}745{,}294$ exact \texttt{\_\_int128} branch-and-bound leaves ($121{,}750{,}791$ tree nodes across Regions M0, L, R1, R2A, and R2B), completing in $507.42\text{\,s}$ ($8.46\text{\,min}$) on a $122$-core AMD EPYC~9354 server, corroborated by an independent $6$-suite ASan/UBSan adversarial soundness cross-checker (\texttt{code/verify\_primitives\_fuzz.cpp}).
+The entire exhaustive certification spans $9$ $1$D mixed-area slabs and $60{,}745{,}294$ exact \texttt{\_\_int128} branch-and-bound leaves ($121{,}750{,}791$ tree nodes across Regions M0, L, R1, R2A, and R2B), completing in $507.42\text{\,s}$ ($8.46\text{\,min}$) on a $122$-core AMD EPYC~9354 server. A $6$-suite ASan/UBSan test harness (\texttt{code/verify\_primitives\_fuzz.cpp}) exercises the verifier's own primitives and certificates.
 
 \medskip\noindent
 \textbf{2020 Mathematics Subject Classification.} 52A38 (Primary); 52A10, 52A40, 65G20 (Secondary).
@@ -81,11 +81,11 @@ The entire exhaustive certification spans $9$ $1$D mixed-area slabs and $60{,}74
 
 In 1966, Leo Moser~\cite{Moser1966} posed the \emph{worm problem}: determine the infimum area of a planar region capable of containing a congruent copy of every rectifiable curve (``worm'') of length~$1$. For the central convex variant---where the universal cover $C \subset \R^2$ is required to be convex and motions range over the full Euclidean isometry group $E(2) = O(2) \ltimes \R^2$ (allowing translations, rotations, and reflections)---denote the optimal area by $\alpha = M_{\pm}$.
 
-On the upper-bound side, Wetzel~\cite{Wetzel1973} conjectured that a $30^\circ$ circular sector of unit radius (area $\pi/12 \approx 0.261799$) is a universal cover, a conjecture eventually settled by Panraksa and Wichiramala~\cite{PanraksaWichiramala2021}, while Norwood and Poole~\cite{NorwoodPoole2003} improved the convex upper bound to $0.260437$, and Keller~\cite{Keller2026} recently reduced it sharply to $0.24633\dots$ via an explicit quadrilateral cover. On the lower-bound side, Khandhawit, Pagonakis, and Sriswasdi~\cite{KPS2013} established the long-standing benchmark $\alpha \ge 0.232239$ using a broadworm and a convex-hull optimization against a line segment and a rectangle. In September 2026, two major advances reshaped the lower bound: a mixed-area analysis pushed the $1$D-accessible lower bound past $0.237$~\cite{ProofAtlas2026}, and Ethan Keller~\cite{Keller2026} proved $\alpha \ge 0.239$ in Lean~4 using an explicit four-worm witness family $\{L, T, \UK, \CK\}$.
+On the upper-bound side, Wetzel~\cite{Wetzel1973} conjectured that a $30^\circ$ circular sector of unit radius (area $\pi/12 \approx 0.261799$) is a universal cover, a conjecture eventually settled by Panraksa and Wichiramala~\cite{PanraksaWichiramala2021}, while Norwood and Poole~\cite{NorwoodPoole2003} improved the convex upper bound to $0.260437$, and Keller~\cite{Keller2026} recently reduced it sharply to $0.24633\dots$ via an explicit quadrilateral cover. On the lower-bound side, Khandhawit, Pagonakis, and Sriswasdi~\cite{KPS2013} established the long-standing benchmark $\alpha \ge 0.232239$ by minimizing the convex-hull area of a unit segment, an equilateral two-link worm, a U-shaped worm with a rectangular hull, and a broadworm. In September 2026, Mazur~\cite{Mazur2026} proved $M_{\pm}, M_{+} > 0.23743658$ from a unit segment, an equilateral two-link worm and an achiral cap worm via mixed areas (an unrefereed preprint with Lean-checked pointwise inequalities), and Ethan Keller~\cite{Keller2026} proved $\alpha \ge 0.239$ in Lean~4 using an explicit four-worm witness family $\{L, T, \UK, \CK\}$.
 
-Keller's four-worm family $\{L, T, \UK, \CK\}$, however, hits a strict geometric ceiling: there exists a tight joint placement of $\{L, T, \UK, \CK\}$ near $\phi_T \approx 0.996\text{\,rad}$ whose convex hull $H^*$ has area approximately $0.23943903 < 0.24$. Crossing $0.23943903$---and reaching $0.240000000000$---therefore requires breaking three distinct geometric bottlenecks simultaneously:
+Keller's four-worm family $\{L, T, \UK, \CK\}$, however, cannot reach $0.24$: Keller reports a joint placement near $\phi_T \approx 0.996\text{\,rad}$, found numerically~\cite[Fig.~2]{Keller2026}, whose convex hull $H^*$ has area approximately $0.23943903 < 0.24$, so no argument using only these four worms can certify more. Crossing $0.23943903$---and reaching $0.240000000000$---therefore requires breaking three distinct geometric bottlenecks simultaneously:
 \begin{enumerate}[label=(\arabic*), leftmargin=2.2em, itemsep=1pt]
-  \item \emph{The four-worm valley $H^*$ near $\phi_T \approx 0.996$.} Adding the right-angle square stapler worm $\Usq$ (whose convex hull $[-\frac{1}{6}, \frac{1}{6}]^2$ has $D_4$ symmetry, reducing its rotation domain to $[0, \frac{\pi}{2}]$) pierces the acute wedge of $H^*$ and lifts the five-worm minimum above $0.2405$.
+  \item \emph{The four-worm valley $H^*$ near $\phi_T \approx 0.996$.} Adding the right-angle square stapler worm $\Usq$ (whose convex hull $[-\frac{1}{6}, \frac{1}{6}]^2$ has $D_4$ symmetry, reducing its rotation domain to $[0, \frac{\pi}{2}]$) pierces the acute wedge of $H^*$ and lifts the five-worm minimum around $H^*$ above $0.2405$; near $\phi_T \approx 0.8825$ it still dips to $0.239956$, a gap that item~(3) closes (Remark~\ref{rem:handoff}).
   \item \emph{The $1$D mixed-area plateau on $\theta \in [0.170, 0.220]$.} Independent $L$/$T$ mixed-area bounds against arch cap-worms drop below $0.2400$ below $\theta = 0.220$, whereas evaluating the \emph{joint} support function of $\conv(L \cup (t_T + R(\theta)T))$ inside an exhaustive $3$D octree over $(\theta, t_{T,x}, t_{T,y})$ seals $[0.170, 0.220] \ge 0.2400$ in seconds.
   \item \emph{High-dimensional $9$D pruning near $0.2400$.} Pure polygon-area bounds on $\{L, T, \UK, \CK\}$ are sluggish near the $0.2400$ level set. Incorporating an explicit \emph{Broadworm Width-Deficit Certificate} (Lemma~\ref{lem:wdef}) directly couples $\Wcal$'s certified minimum width $\bpoly \ge 0.438683098484$ into the $9$D multiaffine polynomial lower bound whenever a hull candidate is narrower than $\bpoly$ along a supporting direction.
 \end{enumerate}
@@ -253,6 +253,8 @@ Fix the $10^{-12}$ enclosure $\underline{\pi} := 3141592653589 \times 10^{-12} <
 where $0.877197551196 = \lfloor 10^{12}\underline{\pi}/3\rfloor \times 10^{-12} - 0.170$ ensures $\frac{\pi}{3} - \phi_T \ge 0.170$ throughout Region~M.
 
 \section{Middle Regime Region M (\texorpdfstring{$67.5\%$}{67.5\%}): \texorpdfstring{$1$D}{1D} Slabs and \texorpdfstring{$3$D}{3D} Joint Mixed Area}\label{sec:regionM}
+
+This section follows the mixed-area method of Mazur~\cite{Mazur2026}, which pairs $L$ and $T$ with an achiral cap worm; Lemma~\ref{lem:minkowski} records the form used here, with the broadworm width $\bpoly$ added.
 
 On Region~M we do not use the chiral worm $\CK$. If $\phi_T \in (\frac{\pi}{6}, 0.877197551196]$, replacing $C'$ by $\sigma_y(C')$ preserves area, fixes $L$, keeps all achiral worms covered, and maps $R(\phi_T)\conv(T)$ to
 \[
@@ -460,7 +462,7 @@ Immediate from $P_a = t_b + (c_b u_{a,x}^{(0)} - s_b u_{a,y}^{(0)},\; s_b u_{a,x
 The four sliver partitions Region~L, Region~R1, Region~R2A, and Region~R2B are covered by $6{,}144$ seamless $9$D root boxes ($1{,}024$ on L, $1{,}024$ on R1, $2{,}048$ on R2A, $2{,}048$ on R2B; Table~\ref{tab:slivers}). Every accepted $9$D/$12$D leaf and every pruned closed-overlap contraction tail is independently certified in pure \texttt{\_\_int128} arithmetic by \texttt{code/seal\_02400\_exact.cpp} using Lemmas~\ref{lem:diam}, \ref{lem:shoelace}, \ref{lem:wdef}, and~\ref{lem:multiaffine}, with mandatory binary-tree conservation assertions $N_9 = 2(L_9 + H_{12}) - R_9$ and $N_{12} = 2L_{12} - H_{12}$. Exhausting all four partitions certifies $50{,}129{,}825$ exact $9$D leaves ($100{,}788{,}248$ $9$D nodes) and $267{,}371$ lazy $12$D handoffs yielding $10{,}566{,}970$ exact $12$D leaves ($20{,}866{,}569$ $12$D nodes) in $500.90\text{\,s}$ wall-clock time on a $122$-core AMD EPYC~9354 server.
 \end{proposition}
 
-\begin{remark}[Role of per-partition handoff tuning]
+\begin{remark}[Role of per-partition handoff tuning]\label{rem:handoff}
 The runtime environment parameters \texttt{HO\_A0} and \texttt{HO\_REM} (lines~1936--1937 of \texttt{code/seal\_02400\_exact.cpp}) control only the heuristic threshold at which a $9$D box lifts to $12$D, with zero effect on mathematical soundness or source SHA-256. Regions~L, R2A, and R2B use \texttt{HO\_A0=0.00100}, \texttt{HO\_REM=0.00150} so boxes entering Keller's valley lift cleanly to $12$D (averaging $37$--$42$ $12$D leaves per handoff). Region~R1 uses the default \texttt{HO\_A0=-0.00500}, \texttt{HO\_REM=0.00020}: near $\phi_T \approx 0.8825$, the five-worm family $\{L, T, \UK, \CK, \Usq\}$ without broadworm width-deficit attains a local minimum of $0.239956 < 0.24$, whereas $\Wcal$ imposes a width deficit of $+0.0013$ that Lemma~\ref{lem:wdef} certifies in $9$D ($\ge 0.24021$) with zero $12$D handoffs.
 \end{remark}
 
@@ -503,7 +505,7 @@ All verified quantities in \texttt{code/seal\_02400\_exact.cpp} are represented 
 
 \section{Lemma-to-Code Audit Map and SHA-256 Manifest}\label{app:audit}
 
-Table~\ref{tab:audit-map} links every analytical step of this paper to its exact implementation in \texttt{code/seal\_02400\_exact.cpp} and to its independent adversarial cross-check in \texttt{code/verify\_primitives\_fuzz.cpp}.
+Table~\ref{tab:audit-map} links every analytical step of this paper to its exact implementation in \texttt{code/seal\_02400\_exact.cpp} and to its test in \texttt{code/verify\_primitives\_fuzz.cpp}, which \texttt{\#include}s the verifier itself.
 
 \begin{table}[!ht]
 \centering
@@ -513,7 +515,7 @@ Table~\ref{tab:audit-map} links every analytical step of this paper to its exact
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.36\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} @{}}
 \toprule
-\textbf{Paper Result / Step} & \textbf{Primary Verifier (\texttt{seal\_02400\_exact.cpp})} & \textbf{Cross-Check (\texttt{verify\_primitives\_fuzz.cpp})} \\
+\textbf{Paper Result / Step} & \textbf{Primary Verifier (\texttt{seal\_02400\_exact.cpp})} & \textbf{Test (\texttt{verify\_primitives\_fuzz.cpp})} \\
 \midrule
 Fixed-point \& \texttt{isqrt} (App.~\ref{app:interval}(i)) & \texttt{mul\_dn/up}, \texttt{iv\_*}, \texttt{isqrt\_floor/ceil} (L60--94) & Suite 1/6: exact floor/ceil on boundaries + $200{,}000$ signed pairs \\
 Trig.\ brackets (App.~\ref{app:interval}(ii)) & \texttt{cos\_lo/hi\_0\_2}, \texttt{sin\_hi\_0\_2}, \texttt{*\_point\_iv} (L96--142) & Suite 2/6: $20{,}000+$ random \& $\pm\pi, 1.6, \pi/2$-straddling ivs \\
@@ -549,6 +551,11 @@ T.~Khandhawit, D.~Pagonakis, and S.~Sriswasdi,
 \emph{Lower bound for convex hull area and universal cover problems},
 Int.\ J.\ Comput.\ Geom.\ Appl.\ \textbf{23} (2013), no.~3, 197--212 (arXiv:1101.5638).
 
+\bibitem{Mazur2026}
+L.~Mazur,
+\emph{A mixed-area lower bound for Moser's convex worm problem},
+preprint, 2026, \url{https://www.proofatlas.ai/papers/moser-worm-mixed-area-lower-bound/Moser_Worm_Mixed_Area_Lower_Bound_2026-09-02.pdf}.
+
 \bibitem{Moser1966}
 L.~Moser,
 \emph{Poorly formulated unsolved problems of combinatorial geometry},
@@ -563,11 +570,6 @@ Discrete Comput.\ Geom.\ \textbf{29} (2003), no.~3, 409--417.
 C.~Panraksa and W.~Wichiramala,
 \emph{Wetzel's sector covers unit arcs},
 Period.\ Math.\ Hungar.\ \textbf{82} (2021), 213--222.
-
-\bibitem{ProofAtlas2026}
-ProofAtlas Project,
-\emph{A mixed-area lower bound for Moser's convex worm problem},
-technical note, September 2026, \url{https://www.proofatlas.ai/papers/moser-worm-mixed-area-lower-bound/Moser_Worm_Mixed_Area_Lower_Bound_2026-09-02.pdf}.
 
 \bibitem{Wetzel1973}
 J.~E.~Wetzel,

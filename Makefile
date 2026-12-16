@@ -18,7 +18,7 @@ build:
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) code/seal_02400_exact.cpp -o $(BIN_MAIN)
 
-# Independent adversarial primitive & Lemma A cross-check (~5 s)
+# ASan/UBSan test harness for primitives & Lemma A (~5 s)
 verify-fuzz:
 	@mkdir -p build
 	$(CXX) $(SANFLAGS) code/verify_primitives_fuzz.cpp -o $(BIN_FUZZ)

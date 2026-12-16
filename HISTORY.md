@@ -18,14 +18,14 @@ Environment-variable tuning of `HO_A0` / `HO_REM` (read at L1936–1937 without 
 - Conversely, in `R1` near $\phi_T \approx 0.8825$, the five-worm hull $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}, U_\square\}$ without broadworm width-deficit has a genuine local minimum at $0.2399556 < 0.24$, so premature lifting to 12D (where Lemma 5.2 is disabled) fails to clear $0.24$; keeping `R1` at default `HO_A0=-0.00500 HO_REM=0.00020` allows Lemma 5.2 to exploit the $+0.00129$ width deficit against $b_{\mathrm{poly}}$ and seal `R1` in 9D (`245.75s`, `0` handoffs).
 
 ### Mathematical & Algorithmic Upgrades over the `0.2396` Milestone
-The prior `0.2396` proof (`seal_023960_exact.cpp`, 13 worms, 7 cap-worms, $\theta_{\mathrm{cut}} = 0.155$, $34{,}811{,}146$ total nodes) broke Keller's four-worm ceiling ($\approx 0.23943903$) using $U_\square$. Crossing $0.240000000000$ introduced four advances in `code/seal_02400_exact.cpp`:
+The prior `0.2396` proof (`seal_023960_exact.cpp`, 13 worms, 7 cap-worms, $\theta_{\mathrm{cut}} = 0.155$, $34{,}811{,}146$ total nodes) went past the area ($\approx 0.23943903$) of Keller's best four-worm placement using $U_\square$. Crossing $0.240000000000$ introduced four advances in `code/seal_02400_exact.cpp`:
 1. **26-Worm Witness Family $\mathcal{W}_{26}$:** 5 core worms + $W_{\mathrm{cal},24}$ + 9 Region M1 cap-worms + 11 Region M0 cap-worms.
 2. **Region M0 3D Joint Mixed-Area Octree (`certify_region_M0_3D`, L303–646):** Certifies $\theta \in [0.170, 0.220]$ via joint support $h_{C'}(u) \ge \max(0, \max_{k=0..4} P_k\cdot u)$ in `48,499` exact 3D leaves (`3.84s`).
 3. **Broadworm Width-Deficit Certificate (`build_cand_poly_exact`, L1251–1329, Lemma 5.2):** Adds exact multiaffine linear surplus $+\lfloor c_{\mathrm{lo}}/2\rfloor(b_{\mathrm{poly}} - (t_2 - b_2)\cdot u)$ whenever pairwise interior-disjoint outer triangles exist in $C' \setminus P$.
 4. **Dependency-Free C++17 Work-Stealing Scheduler (L2118–2214):** Pure `<thread>` / `<mutex>` / `<condition_variable>` work-stealing over a shared `std::vector<Box9>` with exact binary-tree conservation assertions.
 
-### White-Box Soundness Audit & Independent Cross-Check (2026-12-16)
-Full 2,238-line white-box audit + 6-suite ASan/UBSan cross-checker (`code/verify_primitives_fuzz.cpp`, `logs/verify_primitives_fuzz.log`) confirmed **zero soundness defects** (including `38,850` adversarial $(A_+, A_-)$ checks on Lemma 5.2 with 0 violations).
+### White-Box Soundness Audit & Cross-Check (2026-12-16)
+Full 2,238-line white-box audit + 6-suite ASan/UBSan test harness (`code/verify_primitives_fuzz.cpp`, `logs/verify_primitives_fuzz.log`; it `#include`s the verifier and tests its functions directly) confirmed **zero soundness defects** (including `38,850` adversarial $(A_+, A_-)$ checks on Lemma 5.2 with 0 violations).
 
 #### Transparent Record of Cosmetic Stale Comments in `code/seal_02400_exact.cpp`
 Archived **verbatim** so SHA-256 matches all five certification logs byte-for-byte; three non-functional comments carry legacy wording:

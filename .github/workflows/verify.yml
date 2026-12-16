@@ -23,7 +23,7 @@ jobs:
       - name: Build zero-float __int128 verifier (-UNDEBUG -Wall -Wextra)
         run: make build CXX=${{ matrix.compiler }}
 
-      - name: Run independent ASan+UBSan adversarial primitive & Lemma A cross-checker
+      - name: Run ASan+UBSan primitive & Lemma A test harness
         run: make verify-fuzz CXX=${{ matrix.compiler }}
 
       - name: Certify W_cal24 + Region M1 (9 slabs) + Region M0 (3D octree)
