@@ -1,0 +1,25 @@
+{
+  "title": "A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem",
+  "description": "Verification software (MIT License), standalone zero-float signed 128-bit integer (__int128) C++17 prover (code/seal_02400_exact.cpp), independent ASan/UBSan adversarial soundness cross-checker (code/verify_primitives_fuzz.cpp), verbatim provenance-stamped execution logs, and companion LaTeX manuscript (CC BY 4.0) establishing the lower bound alpha = M_pm >= 0.240000000000 for Moser's convex worm problem under the full Euclidean isometry group E(2) using 26 explicit unit-length polygonal worms. MSC 2020: 52A38 (Primary); 52A10, 52A40, 65G20 (Secondary).",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Ren, Fashen",
+      "orcid": "0009-0006-4822-8620"
+    }
+  ],
+  "keywords": [
+    "Moser's worm problem",
+    "universal convex cover",
+    "discrete geometry",
+    "mixed area",
+    "Minkowski sum",
+    "interval arithmetic",
+    "computer-assisted proof",
+    "MSC 52A38",
+    "MSC 52A10",
+    "MSC 52A40",
+    "MSC 65G20"
+  ]
+}

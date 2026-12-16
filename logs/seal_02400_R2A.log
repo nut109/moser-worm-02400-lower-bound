@@ -1,0 +1,51 @@
+=== REPRODUCIBILITY PROVENANCE ===
+UTC timestamp : 2026-12-16T15:20:29Z
+Host / Kernel : Linux ta 5.4.0-216-generic #236-Ubuntu SMP Fri Apr 11 19:53:21 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+Compiler      : g++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0
+Source SHA256 :
+b76e68fea39b559e159a530cd16fbbccbda11923b656b7d0ea1e345b44dc3a40  seal_02400_exact.cpp
+Env / Tuning  : HO_A0=0.00100 HO_REM=0.00150
+Command       : HO_A0=0.00100 HO_REM=0.00150 ./seal_02400_exact R2A
+======================================================================
+=========================================================================
+MODE: R2A | TARGET LOWER BOUND: alpha = M_pm >= 0.240000000000 > 0.2396 > 0.23943903 > 0.239
+=========================================================================
+[CERTIFIED __int128] W_cal24: len <= 999998/1000000, b_poly >= 0.438683098484
+[BOUNDS FROM W_cal24] D_BW = 1.094183937469, X_MAX = 0.594183937469, Y_MAX = 0.480000000000
+
+=== Tiling REGION R2A: Valley-Core  phi_T in [0.962197551196, 1.004697551197] ===
+  [LIVE] 9D_leaves=253952 | ho=0 | 12D_leaves=0 | q=1304 | elapsed=1.6s
+  [LIVE] 9D_leaves=753664 | ho=0 | 12D_leaves=0 | q=1007 | elapsed=3.3s
+  [LIVE] 9D_leaves=1253342 | ho=2 | 12D_leaves=74 | q=776 | elapsed=5.1s
+  [LIVE] 9D_leaves=1752429 | ho=24 | 12D_leaves=723 | q=768 | elapsed=7.1s
+  [LIVE] 9D_leaves=2218208 | ho=1193 | 12D_leaves=34890 | q=767 | elapsed=9.8s
+  [LIVE] 9D_leaves=2573118 | ho=6066 | 12D_leaves=177338 | q=768 | elapsed=13.5s
+  [LIVE] 9D_leaves=2827904 | ho=13889 | 12D_leaves=423647 | q=768 | elapsed=17.3s
+  [LIVE] 9D_leaves=3086106 | ho=21089 | 12D_leaves=666699 | q=768 | elapsed=21.3s
+  [LIVE] 9D_leaves=3330017 | ho=28238 | 12D_leaves=921492 | q=768 | elapsed=25.4s
+  [LIVE] 9D_leaves=3541409 | ho=36196 | 12D_leaves=1209331 | q=767 | elapsed=29.7s
+  [LIVE] 9D_leaves=3747370 | ho=44528 | 12D_leaves=1502863 | q=768 | elapsed=33.9s
+  [LIVE] 9D_leaves=3971263 | ho=52142 | 12D_leaves=1782727 | q=768 | elapsed=38.2s
+  [LIVE] 9D_leaves=4185309 | ho=59835 | 12D_leaves=2066768 | q=768 | elapsed=42.8s
+  [LIVE] 9D_leaves=4380570 | ho=67944 | 12D_leaves=2371573 | q=767 | elapsed=47.1s
+  [LIVE] 9D_leaves=4615324 | ho=75421 | 12D_leaves=2636657 | q=768 | elapsed=51.0s
+  [LIVE] 9D_leaves=4794568 | ho=84441 | 12D_leaves=2956060 | q=768 | elapsed=55.2s
+  [LIVE] 9D_leaves=5050080 | ho=90962 | 12D_leaves=3202968 | q=768 | elapsed=59.2s
+  [LIVE] 9D_leaves=5348657 | ho=95604 | 12D_leaves=3402908 | q=768 | elapsed=63.3s
+  [LIVE] 9D_leaves=5661445 | ho=100253 | 12D_leaves=3592075 | q=769 | elapsed=67.4s
+  [LIVE] 9D_leaves=5989541 | ho=103954 | 12D_leaves=3762486 | q=768 | elapsed=71.4s
+  [LIVE] 9D_leaves=6328419 | ho=108367 | 12D_leaves=3922742 | q=768 | elapsed=74.4s
+  [LIVE] 9D_leaves=6676817 | ho=112684 | 12D_leaves=4075065 | q=700 | elapsed=77.8s
+  [LIVE] 9D_leaves=7065586 | ho=115529 | 12D_leaves=4184853 | q=541 | elapsed=81.8s
+  [LIVE] 9D_leaves=7431608 | ho=118769 | 12D_leaves=4321529 | q=476 | elapsed=85.4s
+  [LIVE] 9D_leaves=7832812 | ho=121361 | 12D_leaves=4421049 | q=432 | elapsed=88.4s
+  [LIVE] 9D_leaves=8230449 | ho=124163 | 12D_leaves=4520485 | q=514 | elapsed=91.7s
+>>> [100% SEALED] REGION R2A: Valley-Core  phi_T in [0.962197551196, 1.004697551197]: 8776227 exact 9D leaves (17803514 nodes, 2048 roots) + 126554 12D handoffs (4646121 12D leaves) in 101.04s!
+
+=========================================================================
+100% EXHAUSTIVE ZERO-FLOAT __int128 PROOF COMPLETED FOR MODE: R2A
+  Regions L/R (9D + Broadworm Width-Deficit): 8776227 exact 9D leaves (17803514 9D nodes)
+                                            + 126554 12D handoffs -> 4646121 exact 12D leaves (9165688 12D nodes)
+  GLOBAL THEOREM CERTIFIED: alpha = M_pm >= 0.240000000000 > 0.2396 > 0.23943903 > 0.239!
+  Total execution time:     101.04s
+=========================================================================

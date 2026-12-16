@@ -1,0 +1,34 @@
+# Development & Verification History
+
+## `v1.0.0` (2026-12-16) — Complete Exhaustive Certification of $\alpha = M_{\pm} \ge 0.240000000000$
+
+### Final Certification Summary (122-Core AMD EPYC 9354, `g++ 9.4.0`, `-O3 -UNDEBUG`)
+All six regions covering $[0, \pi/3] \subseteq [0, 1.047197551197]$ were certified by the single verbatim binary compiled from `code/seal_02400_exact.cpp` (SHA-256 `b76e68fea39b559e159a530cd16fbbccbda11923b656b7d0ea1e345b44dc3a40`):
+
+- **Region M** (`logs/seal_02400_M.log`, `6.52s`): `W_cal24` (`len <= 999998/1000000`, `b_poly >= 0.438683098484`), Region M1 (9 1D slabs $\ge 0.240044418305$), Region M0 (3D octree: `48,499` leaves, `95,974` nodes, `1,024` roots, `3.84s`).
+- **Region L** (`logs/seal_02400_L.log`, `15.51s`, `HO_A0=0.00100 HO_REM=0.00150`): `3,026,390` 9D leaves (`6,051,846` nodes, `1,024` roots) + `45` 12D handoffs $\to$ `1,792` 12D leaves (`3,539` nodes).
+- **Region R1** (`logs/seal_02400_R1.log`, `245.75s`, `HO_A0=-0.00500 HO_REM=0.00020`): `27,608,045` 9D leaves (`55,215,066` nodes, `1,024` roots) + `0` 12D handoffs.
+- **Region R2A** (`logs/seal_02400_R2A.log`, `101.04s`, `HO_A0=0.00100 HO_REM=0.00150`): `8,776,227` 9D leaves (`17,803,514` nodes, `2,048` roots) + `126,554` 12D handoffs $\to$ `4,646,121` 12D leaves (`9,165,688` nodes).
+- **Region R2B** (`logs/seal_02400_R2B.log`, `138.60s`, `HO_A0=0.00100 HO_REM=0.00150`): `10,719,163` 9D leaves (`21,717,822` nodes, `2,048` roots) + `140,772` 12D handoffs $\to$ `5,919,057` 12D leaves (`11,697,342` nodes).
+- **Grand Total:** **$60{,}745{,}294$ exact `__int128` leaves ($121{,}750{,}791$ tree nodes) + 9 1D slabs in `507.42s` (`8.46` minutes)**. Every partition verified full-binary-tree conservation ($N_9 = 2(L_9 + H_{12}) - R_9$, $N_{12} = 2L_{12} - H_{12}$).
+
+### Key Operational Finding During `v1.0.0` Server Runs
+Environment-variable tuning of `HO_A0` / `HO_REM` (read at L1936–1937 without altering a single byte of code) revealed a sharp geometric complementarity between **Lemma 5.2 (Broadworm Width-Deficit)** and **12D $U_\square$ lifting**:
+- Under default `HO_A0 = -0.00500`, `R2A` stayed purely in 9D (`ho=0`) for `383.75M` leaves (`67` min) inside Keller's valley near $\phi_T \approx 0.996$; enabling `HO_A0=0.00100 HO_REM=0.00150` dropped `R2A` to **`101.04s`** (`36.7` 12D leaves/handoff) and `R2B` to **`138.60s`** (`42.0` 12D leaves/handoff).
+- Conversely, in `R1` near $\phi_T \approx 0.8825$, the five-worm hull $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}, U_\square\}$ without broadworm width-deficit has a genuine local minimum at $0.2399556 < 0.24$, so premature lifting to 12D (where Lemma 5.2 is disabled) fails to clear $0.24$; keeping `R1` at default `HO_A0=-0.00500 HO_REM=0.00020` allows Lemma 5.2 to exploit the $+0.00129$ width deficit against $b_{\mathrm{poly}}$ and seal `R1` in 9D (`245.75s`, `0` handoffs).
+
+### Mathematical & Algorithmic Upgrades over the `0.2396` Milestone
+The prior `0.2396` proof (`seal_023960_exact.cpp`, 13 worms, 7 cap-worms, $\theta_{\mathrm{cut}} = 0.155$, $34{,}811{,}146$ total nodes) broke Keller's four-worm ceiling ($\approx 0.23943903$) using $U_\square$. Crossing $0.240000000000$ introduced four advances in `code/seal_02400_exact.cpp`:
+1. **26-Worm Witness Family $\mathcal{W}_{26}$:** 5 core worms + $W_{\mathrm{cal},24}$ + 9 Region M1 cap-worms + 11 Region M0 cap-worms.
+2. **Region M0 3D Joint Mixed-Area Octree (`certify_region_M0_3D`, L303–646):** Certifies $\theta \in [0.170, 0.220]$ via joint support $h_{C'}(u) \ge \max(0, \max_{k=0..4} P_k\cdot u)$ in `48,499` exact 3D leaves (`3.84s`).
+3. **Broadworm Width-Deficit Certificate (`build_cand_poly_exact`, L1251–1329, Lemma 5.2):** Adds exact multiaffine linear surplus $+\lfloor c_{\mathrm{lo}}/2\rfloor(b_{\mathrm{poly}} - (t_2 - b_2)\cdot u)$ whenever pairwise interior-disjoint outer triangles exist in $C' \setminus P$.
+4. **Dependency-Free C++17 Work-Stealing Scheduler (L2118–2214):** Pure `<thread>` / `<mutex>` / `<condition_variable>` work-stealing over a shared `std::vector<Box9>` with exact binary-tree conservation assertions.
+
+### White-Box Soundness Audit & Independent Cross-Check (2026-12-16)
+Full 2,238-line white-box audit + 6-suite ASan/UBSan cross-checker (`code/verify_primitives_fuzz.cpp`, `logs/verify_primitives_fuzz.log`) confirmed **zero soundness defects** (including `38,850` adversarial $(A_+, A_-)$ checks on Lemma 5.2 with 0 violations).
+
+#### Transparent Record of Cosmetic Stale Comments in `code/seal_02400_exact.cpp`
+Archived **verbatim** so SHA-256 matches all five certification logs byte-for-byte; three non-functional comments carry legacy wording:
+1. **Lines 7–25 (file header):** Mentions the earlier `0.2396` 13-worm / `[0.155, 0.892]` split, whereas the compiled code implements `TARGET_MILLI_MICRO = 240000000000LL`, `cut = 0.170`, 9 M1 cap-worms, and 11 M0 cap-worms.
+2. **Line 300 (above `certify_region_M0_3D`):** Reads `theta in [0.155, 0.220]`, whereas lines 569 & 643 certify `[170000000000LL, 220000000000LL]`.
+3. **Line 667 (above `m0_pool`):** Reads `10 dedicated rational cap-worms`, whereas `m0_pool` (L668–680) defines **11** dedicated worms (making $5 + 1 + 9 + 11 = 26$ distinct worms).

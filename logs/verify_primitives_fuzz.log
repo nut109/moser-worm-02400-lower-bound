@@ -1,0 +1,22 @@
+=== REPRODUCIBILITY PROVENANCE ===
+UTC timestamp : 2026-12-16T14:40:23Z
+Host / Kernel : Darwin nutdeMacBook-Air.local 24.6.0 Darwin Kernel Version 24.6.0: Mon Jul 14 11:30:40 PDT 2025; root:xnu-11417.140.69~1/RELEASE_ARM64_T8132 arm64
+Compiler      : Apple clang version 17.0.0 (clang-1700.6.3.2)
+Source SHA256 :
+b76e68fea39b559e159a530cd16fbbccbda11923b656b7d0ea1e345b44dc3a40  code/seal_02400_exact.cpp
+45b3ba83d8a9facb14f96d506617a09c2bdc0046d8609dbd0653ab185ff6e250  code/verify_primitives_fuzz.cpp
+Flags         : -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize-recover=all -UNDEBUG -Wall -Wextra
+======================================================================
+=========================================================================
+INDEPENDENT ADVERSARIAL CROSS-CHECK FOR seal_02400_exact.cpp
+=========================================================================
+[PASS 1/6] mul_dn / mul_up exact floor/ceil verified (boundaries + 200,000 signed pairs)
+[PASS 2/6] cos/sin interval enclosures verified (20,000+ random & boundary-straddling intervals)
+[CERTIFIED __int128] W_cal24: len <= 999998/1000000, b_poly >= 0.438683098484
+[PASS 3/6] W_cal24 (b_poly=0.438683098484) and core 5-worm vertex enclosures verified
+[PASS 4/6] BoxFrameT<4> + add_edge_cross + tri_det_poly verified (15,000 point checks)
+[PASS 5/6] verify_list_geom_exact adversarial fuzz verified (149 over-hull self-intersecting rings tested -> 0 false accepts, 2234 valid accepted)
+[PASS 6/6] Lemma A (Broadworm Width-Deficit Certificate) verified (1554 certified boxes, 84 with strict deficit > 0, 38850 adversarial (A_+,A_-) checks -> 0 violations!)
+=========================================================================
+ALL 6 INDEPENDENT ADVERSARIAL SOUNDNESS SUITES PASSED!
+=========================================================================

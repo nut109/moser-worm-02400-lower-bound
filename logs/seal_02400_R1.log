@@ -1,0 +1,80 @@
+=== REPRODUCIBILITY PROVENANCE ===
+UTC timestamp : 2026-12-16T15:43:42Z
+Host / Kernel : Linux ta 5.4.0-216-generic #236-Ubuntu SMP Fri Apr 11 19:53:21 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+Compiler      : g++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0
+Source SHA256 :
+b76e68fea39b559e159a530cd16fbbccbda11923b656b7d0ea1e345b44dc3a40  seal_02400_exact.cpp
+Env / Tuning  : HO_A0=-0.00500 HO_REM=0.00020 (default)
+Command       : HO_A0=-0.00500 HO_REM=0.00020 ./seal_02400_exact R1
+======================================================================
+=========================================================================
+MODE: R1 | TARGET LOWER BOUND: alpha = M_pm >= 0.240000000000 > 0.2396 > 0.23943903 > 0.239
+=========================================================================
+[CERTIFIED __int128] W_cal24: len <= 999998/1000000, b_poly >= 0.438683098484
+[BOUNDS FROM W_cal24] D_BW = 1.094183937469, X_MAX = 0.594183937469, Y_MAX = 0.480000000000
+
+=== Tiling REGION R1: Right-Inner   phi_T in [0.877197551196, 0.962197551197] ===
+  [LIVE] 9D_leaves=253952 | ho=0 | 12D_leaves=0 | q=768 | elapsed=2.1s
+  [LIVE] 9D_leaves=753664 | ho=0 | 12D_leaves=0 | q=768 | elapsed=6.2s
+  [LIVE] 9D_leaves=1253376 | ho=0 | 12D_leaves=0 | q=768 | elapsed=10.4s
+  [LIVE] 9D_leaves=1753088 | ho=0 | 12D_leaves=0 | q=718 | elapsed=14.0s
+  [LIVE] 9D_leaves=2252800 | ho=0 | 12D_leaves=0 | q=739 | elapsed=17.6s
+  [LIVE] 9D_leaves=2752512 | ho=0 | 12D_leaves=0 | q=633 | elapsed=20.9s
+  [LIVE] 9D_leaves=3252224 | ho=0 | 12D_leaves=0 | q=768 | elapsed=25.0s
+  [LIVE] 9D_leaves=3751936 | ho=0 | 12D_leaves=0 | q=768 | elapsed=28.4s
+  [LIVE] 9D_leaves=4251648 | ho=0 | 12D_leaves=0 | q=761 | elapsed=32.6s
+  [LIVE] 9D_leaves=4751360 | ho=0 | 12D_leaves=0 | q=423 | elapsed=36.2s
+  [LIVE] 9D_leaves=5251072 | ho=0 | 12D_leaves=0 | q=768 | elapsed=40.5s
+  [LIVE] 9D_leaves=5750784 | ho=0 | 12D_leaves=0 | q=768 | elapsed=45.0s
+  [LIVE] 9D_leaves=6250496 | ho=0 | 12D_leaves=0 | q=768 | elapsed=49.4s
+  [LIVE] 9D_leaves=6750208 | ho=0 | 12D_leaves=0 | q=768 | elapsed=53.8s
+  [LIVE] 9D_leaves=7254016 | ho=0 | 12D_leaves=0 | q=295 | elapsed=58.2s
+  [LIVE] 9D_leaves=7753728 | ho=0 | 12D_leaves=0 | q=768 | elapsed=62.4s
+  [LIVE] 9D_leaves=8253440 | ho=0 | 12D_leaves=0 | q=293 | elapsed=66.4s
+  [LIVE] 9D_leaves=8753152 | ho=0 | 12D_leaves=0 | q=767 | elapsed=70.4s
+  [LIVE] 9D_leaves=9252864 | ho=0 | 12D_leaves=0 | q=758 | elapsed=74.7s
+  [LIVE] 9D_leaves=9752576 | ho=0 | 12D_leaves=0 | q=768 | elapsed=79.2s
+  [LIVE] 9D_leaves=10252288 | ho=0 | 12D_leaves=0 | q=767 | elapsed=84.9s
+  [LIVE] 9D_leaves=10752000 | ho=0 | 12D_leaves=0 | q=767 | elapsed=90.1s
+  [LIVE] 9D_leaves=11251712 | ho=0 | 12D_leaves=0 | q=600 | elapsed=95.3s
+  [LIVE] 9D_leaves=11751424 | ho=0 | 12D_leaves=0 | q=767 | elapsed=99.7s
+  [LIVE] 9D_leaves=12251136 | ho=0 | 12D_leaves=0 | q=768 | elapsed=104.1s
+  [LIVE] 9D_leaves=12750848 | ho=0 | 12D_leaves=0 | q=767 | elapsed=108.8s
+  [LIVE] 9D_leaves=13250560 | ho=0 | 12D_leaves=0 | q=768 | elapsed=113.6s
+  [LIVE] 9D_leaves=13750272 | ho=0 | 12D_leaves=0 | q=768 | elapsed=118.2s
+  [LIVE] 9D_leaves=14254080 | ho=0 | 12D_leaves=0 | q=768 | elapsed=123.2s
+  [LIVE] 9D_leaves=14753792 | ho=0 | 12D_leaves=0 | q=767 | elapsed=127.8s
+  [LIVE] 9D_leaves=15253504 | ho=0 | 12D_leaves=0 | q=767 | elapsed=133.0s
+  [LIVE] 9D_leaves=15753216 | ho=0 | 12D_leaves=0 | q=768 | elapsed=138.3s
+  [LIVE] 9D_leaves=16252928 | ho=0 | 12D_leaves=0 | q=695 | elapsed=143.5s
+  [LIVE] 9D_leaves=16752640 | ho=0 | 12D_leaves=0 | q=768 | elapsed=148.1s
+  [LIVE] 9D_leaves=17252352 | ho=0 | 12D_leaves=0 | q=762 | elapsed=152.7s
+  [LIVE] 9D_leaves=17752064 | ho=0 | 12D_leaves=0 | q=582 | elapsed=157.4s
+  [LIVE] 9D_leaves=18251776 | ho=0 | 12D_leaves=0 | q=768 | elapsed=161.7s
+  [LIVE] 9D_leaves=18751488 | ho=0 | 12D_leaves=0 | q=768 | elapsed=166.8s
+  [LIVE] 9D_leaves=19251200 | ho=0 | 12D_leaves=0 | q=768 | elapsed=171.8s
+  [LIVE] 9D_leaves=19750912 | ho=0 | 12D_leaves=0 | q=767 | elapsed=176.2s
+  [LIVE] 9D_leaves=20250624 | ho=0 | 12D_leaves=0 | q=768 | elapsed=180.8s
+  [LIVE] 9D_leaves=20750336 | ho=0 | 12D_leaves=0 | q=760 | elapsed=185.3s
+  [LIVE] 9D_leaves=21250048 | ho=0 | 12D_leaves=0 | q=767 | elapsed=189.9s
+  [LIVE] 9D_leaves=21753856 | ho=0 | 12D_leaves=0 | q=768 | elapsed=194.2s
+  [LIVE] 9D_leaves=22253568 | ho=0 | 12D_leaves=0 | q=767 | elapsed=198.9s
+  [LIVE] 9D_leaves=22753280 | ho=0 | 12D_leaves=0 | q=762 | elapsed=203.6s
+  [LIVE] 9D_leaves=23252992 | ho=0 | 12D_leaves=0 | q=768 | elapsed=208.7s
+  [LIVE] 9D_leaves=23752704 | ho=0 | 12D_leaves=0 | q=142 | elapsed=213.4s
+  [LIVE] 9D_leaves=24252416 | ho=0 | 12D_leaves=0 | q=767 | elapsed=217.6s
+  [LIVE] 9D_leaves=24752128 | ho=0 | 12D_leaves=0 | q=767 | elapsed=222.1s
+  [LIVE] 9D_leaves=25251840 | ho=0 | 12D_leaves=0 | q=768 | elapsed=226.5s
+  [LIVE] 9D_leaves=25751552 | ho=0 | 12D_leaves=0 | q=744 | elapsed=230.9s
+  [LIVE] 9D_leaves=26251264 | ho=0 | 12D_leaves=0 | q=714 | elapsed=235.4s
+  [LIVE] 9D_leaves=26750976 | ho=0 | 12D_leaves=0 | q=682 | elapsed=240.3s
+  [LIVE] 9D_leaves=27250688 | ho=0 | 12D_leaves=0 | q=490 | elapsed=245.1s
+>>> [100% SEALED] REGION R1: Right-Inner   phi_T in [0.877197551196, 0.962197551197]: 27608045 exact 9D leaves (55215066 nodes, 1024 roots) + 0 12D handoffs (0 12D leaves) in 245.75s!
+
+=========================================================================
+100% EXHAUSTIVE ZERO-FLOAT __int128 PROOF COMPLETED FOR MODE: R1
+  Regions L/R (9D + Broadworm Width-Deficit): 27608045 exact 9D leaves (55215066 9D nodes)
+                                            + 0 12D handoffs -> 0 exact 12D leaves (0 12D nodes)
+  GLOBAL THEOREM CERTIFIED: alpha = M_pm >= 0.240000000000 > 0.2396 > 0.23943903 > 0.239!
+  Total execution time:     245.75s
+=========================================================================

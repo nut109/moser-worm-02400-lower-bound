@@ -1,0 +1,580 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.90in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem},
+  pdfauthor={Fashen Ren},
+  pdfsubject={MSC 2020: 52A38 (Primary); 52A10, 52A40, 65G20 (Secondary)},
+  pdfkeywords={Moser's worm problem, universal convex cover, discrete geometry, mixed area, Minkowski sum, interval arithmetic, computer-assisted proof}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\W}{\mathcal{W}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\Pcal}{\mathcal{P}}
+\newcommand{\Fcal}{\mathcal{F}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\width}{\operatorname{width}}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\bpoly}{b_{\mathrm{poly}}}
+\newcommand{\DBW}{D_{\mathrm{BW}}}
+\newcommand{\Wcal}{W_{\mathrm{cal},24}}
+\newcommand{\UK}{U_{\mathrm{Keller}}}
+\newcommand{\CK}{C_{\mathrm{Keller}}}
+\newcommand{\Usq}{U_{\square}}
+\newcommand{\astar}{\alpha_\star}
+
+\title{\textbf{A Zero-Float Computer-Assisted Lower Bound of $0.24$\\for Moser's Convex Worm Problem}}
+\author{Fashen Ren\thanks{Email: \texttt{fren483@connect.hkust-gz.edu.cn}. ORCID: \href{https://orcid.org/0009-0006-4822-8620}{\texttt{0009-0006-4822-8620}}.}}
+\date{December 16, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a self-contained analytical and zero-floating-point computer-assisted framework establishing a lower bound of
+\[
+  \alpha = M_{\pm} \;\ge\; 0.240000000000
+\]
+for the minimum area of a planar convex universal cover for all unit-length rectifiable arcs under the full Euclidean isometry group $E(2) = O(2) \ltimes \R^2$ (allowing translations, rotations, and reflections). This crosses the $0.24$ threshold for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the theoretical minimum-area ceiling ($\approx 0.23943903$) of Keller's four-worm witness family $\{L, T, \UK, \CK\}$. Our proof uses an explicit finite witness family $\W_{26}$ of $26$ unit-length polygonal arcs---consisting of $L, T, \UK, \CK$, a right-angle square stapler worm $\Usq$ with $D_4$-symmetric convex hull, an explicit $24$-segment rational broadworm $\Wcal$ certified to have minimum width $\bpoly \ge 0.438683098484$, and $20$ rational-parameter achiral arch cap-worms---and combines three geometric mechanisms inside a single overflow-asserted signed $128$-bit integer (\texttt{\_\_int128}) verifier (\texttt{code/seal\_02400\_exact.cpp}):
+\begin{enumerate}[label=(\Alph*), leftmargin=2.0em, itemsep=1pt, topsep=2pt]
+  \item \emph{Middle regime via $1$D slabs and $3$D joint mixed-area octree.} On the folded middle $67.5\%$ of the triangle orientation domain ($\phi_T \in [0.170, 0.877197551196]$), nine rational arch cap-worms certify $\theta \in [0.220, \pi/6]$ to $\ge 0.240044418305$ via $1$D Minkowski mixed-area grids, while $11$ dedicated arch cap-worms certify the transition band $\theta \in [0.170, 0.220]$ via an exhaustive $3$D joint mixed-area octree over $(\theta, t_{T,x}, t_{T,y})$ ($48{,}499$ exact $3$D leaves, sealed in $3.84\text{\,s}$).
+  \item \emph{Broadworm Width-Deficit Certificate (Lemma~\ref{lem:wdef}).} In the $9$D branch-and-bound search on the narrow slivers $\phi_T \in [0, 0.170] \cup [0.877197551196, \pi/3]$, whenever a certified polygon $P = \conv(\Pcal)$ has supporting top and bottom caps along a unit direction $u$ with width $w_P(u) < \bpoly$, forcing $C' \supseteq P$ to accommodate $\Wcal$ adds an exact multiaffine linear area surplus $+\lfloor c_{\mathrm{lo}}/2\rfloor(\bpoly - (P_{t_2} - P_{b_2})\cdot u)$ derived from pairwise interior-disjoint outer triangles.
+  \item \emph{Coupled $9$D $\to$ Lazy-$12$D multiaffine lifting.} Boxes localized to Keller's four-worm valley lazily activate the fifth worm $\Usq$ over its full $D_4$-reduced domain $[0, \pi/2] \times [-X_{\max}, X_{\max}] \times [-Y_{\max}, Y_{\max}]$ and certify via square-free degree-$2$ multiaffine shoelace combinations.
+\end{enumerate}
+The entire exhaustive certification spans $9$ $1$D mixed-area slabs and $60{,}745{,}294$ exact \texttt{\_\_int128} branch-and-bound leaves ($121{,}750{,}791$ tree nodes across Regions M0, L, R1, R2A, and R2B), completing in $507.42\text{\,s}$ ($8.46\text{\,min}$) on a $122$-core AMD EPYC~9354 server, corroborated by an independent $6$-suite ASan/UBSan adversarial soundness cross-checker (\texttt{code/verify\_primitives\_fuzz.cpp}).
+
+\medskip\noindent
+\textbf{2020 Mathematics Subject Classification.} 52A38 (Primary); 52A10, 52A40, 65G20 (Secondary).
+
+\smallskip\noindent
+\textbf{Keywords.} Moser's worm problem, universal convex cover, discrete geometry, mixed area, Minkowski sum, interval arithmetic, computer-assisted proof.
+\end{abstract}
+
+\section{Introduction and Main Result}\label{sec:intro}
+
+In 1966, Leo Moser~\cite{Moser1966} posed the \emph{worm problem}: determine the infimum area of a planar region capable of containing a congruent copy of every rectifiable curve (``worm'') of length~$1$. For the central convex variant---where the universal cover $C \subset \R^2$ is required to be convex and motions range over the full Euclidean isometry group $E(2) = O(2) \ltimes \R^2$ (allowing translations, rotations, and reflections)---denote the optimal area by $\alpha = M_{\pm}$.
+
+On the upper-bound side, Wetzel~\cite{Wetzel1973} conjectured that a $30^\circ$ circular sector of unit radius (area $\pi/12 \approx 0.261799$) is a universal cover, a conjecture eventually settled by Panraksa and Wichiramala~\cite{PanraksaWichiramala2021}, while Norwood and Poole~\cite{NorwoodPoole2003} improved the convex upper bound to $0.260437$, and Keller~\cite{Keller2026} recently reduced it sharply to $0.24633\dots$ via an explicit quadrilateral cover. On the lower-bound side, Khandhawit, Pagonakis, and Sriswasdi~\cite{KPS2013} established the long-standing benchmark $\alpha \ge 0.232239$ using a broadworm and a convex-hull optimization against a line segment and a rectangle. In September 2026, two major advances reshaped the lower bound: a mixed-area analysis pushed the $1$D-accessible lower bound past $0.237$~\cite{ProofAtlas2026}, and Ethan Keller~\cite{Keller2026} proved $\alpha \ge 0.239$ in Lean~4 using an explicit four-worm witness family $\{L, T, \UK, \CK\}$.
+
+Keller's four-worm family $\{L, T, \UK, \CK\}$, however, hits a strict geometric ceiling: there exists a tight joint placement of $\{L, T, \UK, \CK\}$ near $\phi_T \approx 0.996\text{\,rad}$ whose convex hull $H^*$ has area approximately $0.23943903 < 0.24$. Crossing $0.23943903$---and reaching $0.240000000000$---therefore requires breaking three distinct geometric bottlenecks simultaneously:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em, itemsep=1pt]
+  \item \emph{The four-worm valley $H^*$ near $\phi_T \approx 0.996$.} Adding the right-angle square stapler worm $\Usq$ (whose convex hull $[-\frac{1}{6}, \frac{1}{6}]^2$ has $D_4$ symmetry, reducing its rotation domain to $[0, \frac{\pi}{2}]$) pierces the acute wedge of $H^*$ and lifts the five-worm minimum above $0.2405$.
+  \item \emph{The $1$D mixed-area plateau on $\theta \in [0.170, 0.220]$.} Independent $L$/$T$ mixed-area bounds against arch cap-worms drop below $0.2400$ below $\theta = 0.220$, whereas evaluating the \emph{joint} support function of $\conv(L \cup (t_T + R(\theta)T))$ inside an exhaustive $3$D octree over $(\theta, t_{T,x}, t_{T,y})$ seals $[0.170, 0.220] \ge 0.2400$ in seconds.
+  \item \emph{High-dimensional $9$D pruning near $0.2400$.} Pure polygon-area bounds on $\{L, T, \UK, \CK\}$ are sluggish near the $0.2400$ level set. Incorporating an explicit \emph{Broadworm Width-Deficit Certificate} (Lemma~\ref{lem:wdef}) directly couples $\Wcal$'s certified minimum width $\bpoly \ge 0.438683098484$ into the $9$D multiaffine polynomial lower bound whenever a hull candidate is narrower than $\bpoly$ along a supporting direction.
+\end{enumerate}
+
+\begin{theorem}[Lower bound $\alpha \ge 0.24$ for Moser's convex worm problem]\label{thm:main}
+Let $C \subset \R^2$ be any compact convex set. If for every polygonal arc $W$ in the explicit $26$-worm witness family $\W_{26}$ constructed in Section~\ref{sec:witnesses} there exists a Euclidean isometry $g_W \in E(2) = O(2) \ltimes \R^2$ such that $g_W(W) \subseteq C$, then
+\begin{equation}\label{eq:main-bound}
+  \area(C) \;\ge\; \astar \;:=\; \frac{240000000000}{1000000000000} \;=\; 0.240000000000.
+\end{equation}
+Since any planar convex universal cover of finite area contains an isometric copy of the positive-width broadworm $\Wcal$ and is therefore bounded (with its closure being a compact convex universal cover of equal Lebesgue area), the optimal convex universal cover area satisfies $\alpha = M_{\pm} \ge 0.240000000000$.
+\end{theorem}
+
+\begin{remark}[Complete machine certification and reproducibility]\label{rem:status}
+Theorem~\ref{thm:main} reduces seamlessly to six regions of the symmetry-reduced triangle angle $\phi_T \in [0, \pi/3]$: Regions~M1 and~M0 (comprising the middle regime~M) plus the four sliver partitions L, R1, R2A, and R2B, all certified by the single verbatim zero-float \texttt{\_\_int128} verifier \texttt{code/seal\_02400\_exact.cpp} (pure C++17 \texttt{<thread>}, zero external libraries). All five provenance-stamped certification logs (\texttt{logs/seal\_02400\_\{M,L,R1,R2A,R2B\}.log}, totaling $507.42\text{\,s}$ on a $122$-core AMD EPYC~9354 server) and the $6$-suite ASan/UBSan adversarial soundness cross-check (\texttt{logs/verify\_primitives\_fuzz.log}) are archived with SHA-256 checksums in \texttt{SHA256SUMS}.
+\end{remark}
+
+\paragraph{Organization of the paper.}
+Section~\ref{sec:witnesses} specifies all $26$ explicit unit-length polygonal worms in $\W_{26}$. Section~\ref{sec:symmetry} proves the $E(2)$ chirality normalization (Lemma~\ref{lem:sym}) and the broadworm diameter and centroid bounds (Lemma~\ref{lem:diam}). Section~\ref{sec:regionM} proves the arch Minkowski decomposition (Lemma~\ref{lem:minkowski}), its global Lipschitz bound (Lemma~\ref{lem:lip}), and the completed exact certifications of Region~M1 (Proposition~\ref{prop:M1}) and Region~M0 (Proposition~\ref{prop:M0}). Section~\ref{sec:slivers} proves the three signed-shoelace soundness criteria including the unconditional $m \in \{3,4,5\}$ theorem (Lemma~\ref{lem:shoelace}), the Broadworm Width-Deficit Certificate (Lemma~\ref{lem:wdef}), and the local-centered multiaffine quadratic lower bound (Lemma~\ref{lem:multiaffine}), followed by the $9$D $\to$ Lazy-$12$D branch-and-bound structure (Proposition~\ref{prop:slivers}). Appendix~\ref{app:interval} documents the zero-float \texttt{\_\_int128} interval arithmetic kernel and work-stealing invariants, and Appendix~\ref{app:audit} provides a complete lemma-to-code audit map and SHA-256 verification manifest.
+
+\section{The Explicit \texorpdfstring{$26$}{26}-Worm Witness Family \texorpdfstring{$\W_{26}$}{W26}}\label{sec:witnesses}
+
+A planar polygonal arc $W = (p_0, p_1, \dots, p_k)$ with Euclidean length $\len(W) = \sum_{i=1}^k \norm{p_i - p_{i-1}}_2 \le 1$ is a valid witness worm: if $\len(W) < 1$, traversing back and forth along the terminal segment extends it to a rectifiable curve of exact length~$1$ with the same point set, so any universal convex cover $C$ contains an $E(2)$-copy $g_W(W) \subseteq C$ and hence $\conv(g_W(W)) \subseteq C$. Throughout, write $e_\theta := (\cos\theta, \sin\theta)$ and denote the coordinate reflections by $\sigma_x(x,y) := (-x, y)$ and $\sigma_y(x,y) := (x, -y)$.
+
+\subsection{Five Core Polygonal Worms}
+
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em, itemsep=2pt]
+  \item \textbf{Unit segment $L$ (achiral, $1$ segment):} vertices $v_0 = (-\frac{1}{2}, 0)$, $v_1 = (\frac{1}{2}, 0)$; $\len(L) = 1$.
+  \item \textbf{Equilateral two-bar worm $T$ (achiral, $2$ segments):} three vertices
+  \[
+    v_2 = \left(-\frac{1}{4}, -\frac{\sqrt{3}}{12}\right), \qquad
+    v_3 = \left(\frac{1}{4}, -\frac{\sqrt{3}}{12}\right), \qquad
+    v_4 = \left(0, \frac{\sqrt{3}}{6}\right),
+  \]
+  connected along the path $v_2 \to v_4 \to v_3$ (two segments of length $\frac{1}{2}$, total length~$1$). The arc satisfies $\sigma_x(T) = T$; its convex hull $\conv(T)$ is an equilateral triangle of side $\frac{1}{2}$ centered at $(0,0)$ and invariant under $R(2\pi/3)$.
+  \item \textbf{Keller's symmetric three-bar worm $\UK$ (achiral, $3$ segments):} with turning angle $\beta_U := \frac{11\pi}{24}$, define raw vertices $u_0 := (0,0)$ and $u_j := u_{j-1} + \frac{1}{3} e_{(j-1)\beta_U}$ ($j=1,2,3$), of total length $3 \cdot \frac{1}{3} = 1$. Subtracting the vertex mean $\bar{u} := \frac{1}{4}\sum_{j=0}^3 u_j$ gives the centered vertices $v_{5+j} := u_j - \bar{u}$ ($j=0,1,2,3$) with $\frac{1}{4}\sum_{j=0}^3 v_{5+j} = (0,0)$.
+  \item \textbf{Keller's chiral three-bar worm $\CK$ (centrally symmetric, $3$ segments):} setting $\tau_K := \frac{\sqrt{8745}}{1024}$, connect
+  \[
+    v_9 = \left(-\frac{7}{16}, 0\right) \to v_{10} = \left(-\frac{49}{128}, \tau_K\right)
+    \to v_{11} = \left(\frac{49}{128}, -\tau_K\right) \to v_{12} = \left(\frac{7}{16}, 0\right).
+  \]
+  The three squared segment lengths are $(\frac{7}{128})^2 + \tau_K^2 = \frac{56^2 + 8745}{1024^2} = (\frac{109}{1024})^2$, $(\frac{98}{128})^2 + (2\tau_K)^2 = \frac{784^2 + 4 \cdot 8745}{1024^2} = (\frac{806}{1024})^2$, and $(\frac{109}{1024})^2$, giving exact total length $\frac{109+806+109}{1024} = 1$, vertex mean $(0,0)$, and rotational symmetry $R(\pi)\CK = \CK$.
+  \item \textbf{Right-angle square stapler worm $\Usq$ (achiral, $D_4$-symmetric hull, $3$ segments):} connect
+  \[
+    v_{13} = \left(-\frac{1}{6}, -\frac{1}{6}\right) \to v_{14} = \left(\frac{1}{6}, -\frac{1}{6}\right)
+    \to v_{15} = \left(\frac{1}{6}, \frac{1}{6}\right) \to v_{16} = \left(-\frac{1}{6}, \frac{1}{6}\right),
+  \]
+  three orthogonal segments of length $\frac{1}{3}$ (total length~$1$, vertex mean $(0,0)$). The arc satisfies $\sigma_y(\Usq) = \Usq$, and its convex hull $\conv(\Usq) = [-\frac{1}{6}, \frac{1}{6}]^2$ is invariant under $R(\pi/2)$.
+\end{enumerate}
+
+\subsection{The \texorpdfstring{$24$}{24}-Segment Rational Broadworm \texorpdfstring{$\Wcal$}{Wcal,24}}
+
+Fix $D := 10^6$ and define the $13$ right-half lattice points $(X_0, Y_0), \dots, (X_{12}, Y_{12})$ by
+\begin{align*}
+  &(0,0),\ (117469,164573),\ (139916,198848),\ (153360,221296),\ (162156,237413), \\
+  &(173049,259833),\ (182423,282862),\ (190836,306466),\ (199579,331502), \\
+  &(207457,356039),\ (214579,381078),\ (223360,416971),\ (227775,438704).
+\end{align*}
+Form the mirror-symmetric $25$-vertex, $24$-segment polygonal arc $\Wcal = (p_0, \dots, p_{24})$ via $p_{12-i} := \frac{1}{D}(-X_i, Y_i)$ ($1 \le i \le 12$) and $p_{12+i} := \frac{1}{D}(X_i, Y_i)$ ($0 \le i \le 12$). Direct exact integer verification in \texttt{certify\_W\_cal24()} (lines~148--188 of \texttt{code/seal\_02400\_exact.cpp}) certifies:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=1pt]
+  \item \emph{Length $< 1$:} $\sum_{k=0}^{23} \lceil \sqrt{(D p_{k+1,x} - D p_{k,x})^2 + (D p_{k+1,y} - D p_{k,y})^2} \rceil = 999998 < 10^6$, so $\len(\Wcal) < 1$.
+  \item \emph{Strict convexity:} closing $p_{24} \to p_0$ yields a strictly convex counterclockwise $25$-gon $\mathcal{H}_{25}$ (minimum consecutive edge cross product $+4258096 > 0$; every vertex satisfies every edge's outward half-plane inequality), so $\mathcal{H}_{25} = \conv(\Wcal)$.
+  \item \emph{Certified minimum width:} since the minimum width of a convex polygon is attained orthogonal to one of its edges, evaluating $\lfloor 10^{12}(\max_j(p_j \times e_k) - \min_j(p_j \times e_k)) / \norm{e_k}_2 \rfloor$ over all $25$ edges in exact $128$-bit integer square-root arithmetic certifies
+  \begin{equation}\label{eq:bpoly}
+    \width\bigl(\conv(\Wcal)\bigr) \;\ge\; \bpoly \;:=\; \frac{438683098484}{10^{12}} \;=\; 0.438683098484.
+  \end{equation}
+\end{enumerate}
+
+\subsection{Twenty Rational-Parameter Achiral Arch Cap-Worms}
+
+Given a rational trunk length $m \in (0,1)$, strictly increasing rational angles $\frac{\pi}{3} < \beta_1 < \dots < \beta_r < \frac{\pi}{2}$, and positive rational weights $w_1, \dots, w_r > 0$ satisfying $m + \sum_{j=1}^r w_j = 1$, define the $(2r+1)$-segment \emph{arch cap-worm} $K(m; \beta, w)$ starting at $q_0 = (0,0)$ by traversing:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=1pt]
+  \item the left ascending branch ($j = r, r-1, \dots, 1$): step along $e_{+\beta_j}$ by length $\frac{1}{2}w_j$;
+  \item the horizontal top trunk: step along $e_0 = (1,0)$ by length $m$;
+  \item the right descending branch ($j = 1, 2, \dots, r$): step along $e_{-\beta_j}$ by length $\frac{1}{2}w_j$.
+\end{enumerate}
+The endpoint lies on the horizontal axis at $(m + \sum_{j=1}^r w_j \cos\beta_j, 0)$, the total length equals $m + \sum_{j=1}^r w_j = 1$, and reflection across the vertical bisector $x = \frac{1}{2}(m + \sum_{j=1}^r w_j \cos\beta_j)$ reverses the arc onto itself, so $K(m; \beta, w)$ is achiral.
+
+Our witness set $\W_{26}$ includes $9$ arch cap-worms $K^{(1)}, \dots, K^{(9)}$ for Region~M1 and $11$ dedicated arch cap-worms $J^{(1)}, \dots, J^{(11)}$ for Region~M0, listed verbatim in Table~\ref{tab:capworms} (making $5 + 1 + 9 + 11 = 26$ explicit unit-length worms in total).
+
+\begin{table}[!ht]
+\centering
+\caption{Exact integer parameters of the $20$ rational arch cap-worms in $\W_{26}$: $9$ worms $K^{(1)}\dots K^{(9)}$ for Region~M1 ($[0.220, \pi/6]$) and $11$ worms $J^{(1)}\dots J^{(11)}$ for Region~M0 ($[0.170, 0.220]$). Each satisfies $10^6 m + \sum 10^6 w_j = 10^6$ and $\pi/3 < \beta_1 < \dots < \beta_r < \pi/2$ (verified at runtime in \texttt{CapWorm::init()}).}
+\label{tab:capworms}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Worm} & $10^6 m$ & \textbf{Half-angles $10^3 \beta_j$ ($10^{-3}\text{\,rad}$)} & \textbf{Weights $10^6 w_j$} \\
+\midrule
+$K^{(1)}$ & $299943$ & $1235, 1240, 1300, 1315, 1395$ & $46082, 212754, 13365, 249537, 178319$ \\
+$K^{(2)}$ & $298693$ & $1240, 1245, 1280, 1300, 1315, 1390$ & $264923, 13166, 9383, 17882, 233786, 162167$ \\
+$K^{(3)}$ & $301067$ & $1260, 1300, 1315, 1370$ & $358605, 29579, 235620, 75129$ \\
+$K^{(4)}$ & $291485$ & $1255, 1260, 1300, 1305$ & $337999, 87094, 278297, 5125$ \\
+$K^{(5)}$ & $279951$ & $1240, 1245, 1280$ & $265544, 152801, 301704$ \\
+$K^{(6)}$ & $274230$ & $1230, 1235, 1270$ & $41215, 365290, 319265$ \\
+$K^{(7)}$ & $270913$ & $1230, 1265, 1270$ & $409785, 118017, 201285$ \\
+$K^{(8)}$ & $270509$ & $1230, 1265, 1270$ & $409860, 291030, 28601$ \\
+$K^{(9)}$ & $269691$ & $1225, 1230, 1265$ & $124000, 286572, 319737$ \\
+\midrule
+$J^{(1)}$ & $317944$ & $1350, 1380, 1420$ & $184817, 35721, 461518$ \\
+$J^{(2)}$ & $288939$ & $1310, 1340, 1370, 1380$ & $598034, 22161, 66834, 24032$ \\
+$J^{(3)}$ & $297358$ & $1060, 1340, 1520$ & $121857, 162949, 417836$ \\
+$J^{(4)}$ & $329261$ & $1380, 1400$ & $438177, 232562$ \\
+$J^{(5)}$ & $307204$ & $1320, 1330, 1340$ & $530634, 3642, 158520$ \\
+$J^{(6)}$ & $290161$ & $1310, 1330, 1360, 1380, 1400, 1420$ & $581333, 32431, 14511, 17442, 8189, 55933$ \\
+$J^{(7)}$ & $304235$ & $1325, 1340, 1355, 1370, 1430$ & $494246, 28781, 27350, 10747, 134641$ \\
+$J^{(8)}$ & $322216$ & $1345, 1350, 1355, 1360$ & $251868, 16014, 4653, 405249$ \\
+$J^{(9)}$ & $326031$ & $1335, 1340, 1345, 1560$ & $231874, 4218, 309060, 128817$ \\
+$J^{(10)}$ & $287057$ & $1295, 1370, 1385, 1400, 1415$ & $542594, 10702, 22739, 28179, 108729$ \\
+$J^{(11)}$ & $290467$ & $1310, 1385, 1400, 1415$ & $595635, 52255, 27161, 34482$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Symmetry Reduction and Compact Placement Domain}\label{sec:symmetry}
+
+For contradiction, suppose $C \subset \R^2$ is a compact convex set covering every worm in $\W_{26}$ under $E(2)$ and satisfying $\area(C) < \astar = 0.240000000000$.
+
+\begin{lemma}[$E(2)$ normalization and chirality elimination]\label{lem:sym}
+There exists a Euclidean isometry $g_0 \in E(2)$ such that $C' := g_0(C)$ (with $\area(C') = \area(C)$) satisfies:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=1pt]
+  \item $L = [-\frac{1}{2}, \frac{1}{2}] \times \{0\} \subseteq C'$;
+  \item for each $b \in \{T, \UK, \CK, \Usq\}$, $C'$ contains an orientation-preserving copy $t_b + R(\phi_b)\conv(W_b) \subseteq C'$ with $R(\phi_b) \in SO(2)$;
+  \item the rotation angles satisfy $\phi_T \in [0, \frac{\pi}{3}]$, $\phi_U \in [0, 2\pi]$, $\phi_C \in [0, \pi]$, and $\phi_\square \in [0, \frac{\pi}{2}]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First apply the inverse of the $E(2)$ motion placing $L$ in $C$ so that $L = [-\frac{1}{2}, \frac{1}{2}] \times \{0\} \subseteq C'$. Write the copy of the chiral worm $\CK$ in $C'$ as $t_C + R(\tilde{\phi}_C)\sigma_y^\varepsilon \CK$ with $\varepsilon \in \{0,1\}$. If $\varepsilon = 1$, replace $C'$ by $\sigma_y(C')$: this preserves area and fixes $L$, while $\sigma_y(R(\tilde{\phi}_C)\sigma_y \CK) = R(-\tilde{\phi}_C)\CK$ becomes orientation-preserving. For the three achiral worms $T, \UK, \Usq$, any reflected copy already coincides with a pure rotation plus translation:
+\begin{itemize}[leftmargin=1.8em, itemsep=1pt]
+  \item $\sigma_x(T) = T$ and $\sigma_y = R(\pi)\sigma_x$ imply $\sigma_y(T) = R(\pi)T$;
+  \item $\sigma_y(\Usq) = \Usq$;
+  \item traversing $\UK$ in reverse $(v_8, v_7, v_6, v_5)$ yields directed edge vectors $-\frac{1}{3}e_{2\beta_U} = \frac{1}{3}e_{\pi+2\beta_U}$, $-\frac{1}{3}e_{\beta_U} = \frac{1}{3}e_{\pi+\beta_U}$, $-\frac{1}{3}e_0 = \frac{1}{3}e_\pi$; rotating by $R(\pi - 2\beta_U)$ sends them to $\frac{1}{3}e_0, \frac{1}{3}e_{-\beta_U}, \frac{1}{3}e_{-2\beta_U}$, matching the directed edges of $\sigma_y(\UK)$. Because both chains have vertex mean $(0,0)$, $\sigma_y(v_{5+j}) = R(\pi - 2\beta_U)v_{8-j}$ for $j=0,1,2,3$, hence $\sigma_y(\UK) = R(\pi - 2\beta_U)\UK$.
+\end{itemize}
+Reducing angles modulo the intrinsic rotational periods of $\conv(T)$ ($2\pi/3$), $\CK$ ($\pi$), $\conv(\Usq)$ ($\pi/2$), and $\UK$ ($2\pi$) places $\phi_T \in [0, \frac{2\pi}{3})$, $\phi_C \in [0, \pi]$, $\phi_\square \in [0, \frac{\pi}{2}]$, and $\phi_U \in [0, 2\pi]$. Finally, if $\phi_T \in (\frac{\pi}{3}, \frac{2\pi}{3})$, applying the orientation-preserving half-turn $R(\pi) \in SO(2)$ to $C'$ fixes $L$, preserves orientation on all four worms, and maps $R(\phi_T)\conv(T)$ to $R(\phi_T + \pi)\conv(T) = R(\phi_T + \pi - \frac{4\pi}{3})\conv(T) = R(\phi_T - \frac{\pi}{3})\conv(T)$ with $\phi_T - \frac{\pi}{3} \in (0, \frac{\pi}{3})$. Re-reducing $\phi_U, \phi_C, \phi_\square$ modulo $2\pi, \pi, \frac{\pi}{2}$ completes the proof.
+\end{proof}
+
+\begin{lemma}[Broadworm diameter constraint and centroid bounding box]\label{lem:diam}
+If a compact convex set $C' \subset \R^2$ contains a segment $PQ$ of length $d = \norm{Q - P}_2$ and an isometric copy of $\Wcal$, then $\area(C') \ge \frac{1}{2} d \bpoly$. Consequently, under $\area(C') < \astar = 0.24$, every pair of points in $C'$ has distance strictly less than
+\begin{equation}\label{eq:DBW}
+  \DBW \;:=\; \left\lceil 10^{12}\cdot\frac{2\astar}{\bpoly}\right\rceil \times 10^{-12} \;=\; 1.094183937469,
+\end{equation}
+and every vertex centroid $t_b = (t_{b,x}, t_{b,y}) \in C'$ ($b \in \{T, \UK, \CK, \Usq\}$) lies in $[-X_{\max}, X_{\max}] \times [-Y_{\max}, Y_{\max}]$, where
+\begin{equation}\label{eq:XYmax}
+  X_{\max} \;:=\; \DBW - \frac{1}{2} \;=\; 0.594183937469, \qquad Y_{\max} \;:=\; 2\astar \;=\; 0.480000000000.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The case $d = 0$ is trivial. For $d > 0$, let $n_\perp$ be a unit vector orthogonal to $PQ$. Since $C'$ contains a rigid copy of $\Wcal$ of width $\ge \bpoly$ in direction $n_\perp$, there exist $A_+, A_- \in C'$ whose signed heights $y_\pm := (A_\pm - P)\cdot n_\perp$ satisfy $y_+ - y_- \ge \bpoly$. Setting $K := \conv\{P, Q, A_+, A_-\} \subseteq C'$: if $y_+ \ge 0 \ge y_-$, the triangles $\triangle PQA_+$ and $\triangle PQA_-$ lie on opposite sides of $PQ$ with disjoint interiors, giving $\area(K) \ge \frac{1}{2}d y_+ + \frac{1}{2}d(-y_-) = \frac{1}{2}d(y_+ - y_-)$; if $y_+ > y_- > 0$, $\triangle PQA_+ \subseteq K$ alone has area $\frac{1}{2}d y_+ > \frac{1}{2}d(y_+ - y_-)$; the case $0 > y_+ > y_-$ is symmetric. In all cases,
+\[
+  \area(C') \;\ge\; \frac{1}{2}d\bigl(\max(y_+, 0) + \max(-y_-, 0)\bigr) \;\ge\; \frac{1}{2}d(y_+ - y_-) \;\ge\; \frac{1}{2}d\bpoly.
+\]
+Hence $\area(C') < \astar$ implies $d < 2\astar / \bpoly \le \DBW$. Because $(0,0)$ is the vertex mean of each $W_b$, convexity gives $t_b \in C'$. Since $(\pm\frac{1}{2}, 0) \in L \subseteq C'$, $|t_{b,x}| + \frac{1}{2} \le \norm{t_b - (-\sgn(t_{b,x})\frac{1}{2}, 0)}_2 < \DBW$ yields $|t_{b,x}| < X_{\max}$, and $\area(\triangle((-\frac{1}{2},0),(\frac{1}{2},0),t_b)) = \frac{1}{2}|t_{b,y}| < \astar$ yields $|t_{b,y}| < 2\astar = Y_{\max}$.
+\end{proof}
+
+Fix the $10^{-12}$ enclosure $\underline{\pi} := 3141592653589 \times 10^{-12} < \pi < \overline{\pi} := 3141592653590 \times 10^{-12}$ and cut point $\theta_{\mathrm{cut}} := 0.170$. We cover $[0, \pi/3] \subseteq [0, 1.047197551197]$ seamlessly by five closed intervals:
+\begin{align*}
+  \text{Region L}   &:= [0,\; 0.170000000000], &
+  \text{Region M}   &:= [0.170000000000,\; 0.877197551196], \\
+  \text{Region R1}  &:= [0.877197551196,\; 0.962197551197], &
+  \text{Region R2A} &:= [0.962197551196,\; 1.004697551197], \\
+  \text{Region R2B} &:= [1.004697551196,\; 1.047197551197],
+\end{align*}
+where $0.877197551196 = \lfloor 10^{12}\underline{\pi}/3\rfloor \times 10^{-12} - 0.170$ ensures $\frac{\pi}{3} - \phi_T \ge 0.170$ throughout Region~M.
+
+\section{Middle Regime Region M (\texorpdfstring{$67.5\%$}{67.5\%}): \texorpdfstring{$1$D}{1D} Slabs and \texorpdfstring{$3$D}{3D} Joint Mixed Area}\label{sec:regionM}
+
+On Region~M we do not use the chiral worm $\CK$. If $\phi_T \in (\frac{\pi}{6}, 0.877197551196]$, replacing $C'$ by $\sigma_y(C')$ preserves area, fixes $L$, keeps all achiral worms covered, and maps $R(\phi_T)\conv(T)$ to
+\[
+  \sigma_y\bigl(R(\phi_T)\conv(T)\bigr) = R(-\phi_T)\sigma_y\conv(T) = R(-\phi_T)R\!\left(\frac{\pi}{3}\right)\conv(T) = R\!\left(\frac{\pi}{3}-\phi_T\right)\conv(T),
+\]
+using $\sigma_y\conv(T) = R(\pi)\conv(T) = R(\frac{\pi}{3})\conv(T)$. Thus every case in Region~M folds isometrically to $\theta := \min(\phi_T, \frac{\pi}{3}-\phi_T) \in [0.170, \frac{\pi}{6}] \subseteq [0.170, 0.523598775599]$, which we split into Region~M1 ($[0.220, \frac{\pi}{6}]$) and Region~M0 ($[0.170, 0.220]$).
+
+\begin{lemma}[Arch cap-worm Minkowski decomposition and mixed-area lower bounds]\label{lem:minkowski}
+Let $K = K(m;\beta,w)$ be an arch cap-worm with $\frac{\pi}{3} < \beta_1 < \dots < \beta_r < \frac{\pi}{2}$ and $m + \sum_{j=1}^r w_j = 1$, and let $h_X(u) := \sup_{x \in X} x\cdot u$ denote the support function of a compact convex set $X$.
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=1pt]
+  \item For every $\phi \in [0, 2\pi]$, $\conv(R(\phi)K)$ equals the exact Minkowski sum
+  \begin{equation}\label{eq:minkowski-sum}
+    \conv\bigl(R(\phi)K\bigr) \;=\; m S_\phi \;+\; \sum_{j=1}^r w_j \Delta_{\phi,\beta_j},
+  \end{equation}
+  where $S_\phi := \conv\{0, e_\phi\}$ and $\Delta_{\phi,\beta} := R(\phi)\conv\{(0,0), (\frac{1}{2}\cos\beta, \frac{1}{2}\sin\beta), (\cos\beta, 0)\}$ is the isosceles triangle of base $\cos\beta$ (outward normal $e_{\phi-\pi/2}$) and equal legs $\frac{1}{2}$ (outward normals $e_{\phi+\pi/2\mp\beta}$).
+  \item If $C'$ contains $L$, $t_T + R(\theta)\conv(T)$, $\Wcal$, and an $E(2)$-copy of $K$, then there exists $\phi \in [0, 2\pi]$ such that both the \emph{joint} mixed-area inequality
+  \begin{align}\label{eq:joint-mixed}
+    \area(C') \;&\ge\; \frac{m}{2}\max\Bigl(h_{C'}(e_{\phi+\pi/2}) + h_{C'}(e_{\phi-\pi/2}),\; \bpoly\Bigr) \notag\\
+    &\quad + \sum_{j=1}^r \frac{w_j}{4}\max\Bigl(2\cos\beta_j\, h_{C'}(e_{\phi-\pi/2}) + h_{C'}(e_{\phi+\pi/2-\beta_j}) + h_{C'}(e_{\phi+\pi/2+\beta_j}),\; 2\bpoly\cos\beta_j\Bigr)
+  \end{align}
+  and the \emph{translation-free $1$D} lower bound $\area(C') \ge \Fcal_{m,\beta,w}(\theta, \phi)$ hold, where
+  \begin{align*}
+    \Fcal_{m,\beta,w}(\theta,\phi) &:= \frac{m}{2}A_{\mathrm{seg}}(\theta,\phi) + \sum_{j=1}^r \frac{w_j}{4}\max\bigl\{P_{\beta_j}(\theta,\phi),\; Q_{\beta_j}(\phi)\bigr\}, \\
+    M_\theta(\gamma) &:= \max\bigl\{0,\; \cos(\theta-\gamma),\; \cos(\theta+\tfrac{\pi}{3}-\gamma)\bigr\}, \\
+    A_{\mathrm{seg}}(\theta,\phi) &:= \max\Bigl\{|\sin\phi|,\; \tfrac{1}{2}\max\bigl(|\sin(\theta-\phi)|, |\sin(\theta-\phi+\tfrac{\pi}{3})|, |\cos(\theta-\phi+\tfrac{\pi}{6})|\bigr),\; \bpoly\Bigr\}, \\
+    P_\beta(\theta,\phi) &:= \cos\beta\, M_\theta(\phi-\tfrac{\pi}{2}) + \tfrac{1}{2}M_\theta(\phi+\tfrac{\pi}{2}-\beta) + \tfrac{1}{2}M_\theta(\phi+\tfrac{\pi}{2}+\beta), \\
+    Q_\beta(\phi) &:= \max\bigl\{2\cos\beta\,|\sin\phi|,\; |\sin(\phi+\beta)|,\; |\sin(\phi-\beta)|,\; 2\bpoly\cos\beta\bigr\}.
+  \end{align*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By rotational equivariance, take $\phi = 0$. Merging the directed edges of $m S_0$ and $w_j \Delta_{0,\beta_j}$ ($1 \le j \le r$) in increasing order of outward unit normal angle collects all bottom edges (normal $e_{-\pi/2}$) into the horizontal closing chord of length $m + \sum_{j=1}^r w_j \cos\beta_j$, while the upper boundary edges appear in strictly increasing normal order $\frac{\pi}{2}-\beta_r < \dots < \frac{\pi}{2}-\beta_1 < \frac{\pi}{2} < \frac{\pi}{2}+\beta_1 < \dots < \frac{\pi}{2}+\beta_r$, tracing the exact arch $K(m;\beta,w)$.
+
+(ii) Because $K$ is achiral, its $E(2)$-copy in $C'$ has the form $t_K + R(\phi)K$ for some $\phi \in [0, 2\pi]$. By monotonicity, translation invariance, and linearity of $2$D mixed area $V(\cdot, C')$,
+\[
+  \area(C') = V(C', C') \ge V\bigl(\conv(R(\phi)K), C'\bigr) = m V(S_\phi, C') + \sum_{j=1}^r w_j V(\Delta_{\phi,\beta_j}, C').
+\]
+Since $2V(S_\phi, C') = \width_{e_{\phi+\pi/2}}(C') = h_{C'}(e_{\phi+\pi/2}) + h_{C'}(e_{\phi-\pi/2}) \ge \bpoly$ and
+\[
+  4V(\Delta_{\phi,\beta}, C') = 2\cos\beta\, h_{C'}(e_{\phi-\pi/2}) + h_{C'}(e_{\phi+\pi/2-\beta}) + h_{C'}(e_{\phi+\pi/2+\beta}),
+\]
+shrinking $\Delta_{\phi,\beta}$ to its base segment of length $\cos\beta$ gives $4V(\Delta_{\phi,\beta}, C') \ge 2\bpoly\cos\beta$, establishing~\eqref{eq:joint-mixed}. Because $(\cos\beta)e_{\phi-\pi/2} + \frac{1}{2}e_{\phi+\pi/2-\beta} + \frac{1}{2}e_{\phi+\pi/2+\beta} = 0$, the expression $4V(\Delta_{\phi,\beta}, X)$ is invariant under translations of $X$. Translating $t_T + R(\theta)v_2$ to the origin gives triangle vertices $\{0, \frac{1}{2}e_\theta, \frac{1}{2}e_{\theta+\pi/3}\}$ with support function $\frac{1}{2}M_\theta(\gamma)$, yielding $4V(\Delta_{\phi,\beta}, C') \ge P_\beta(\theta,\phi)$. Pairing the three single edges of $\Delta_{\phi,\beta}$ with $L$ and $\Wcal$ yields $4V(\Delta_{\phi,\beta}, C') \ge Q_\beta(\phi)$, and taking directional widths of $L, R(\theta)T, \Wcal$ gives $2V(S_\phi, C') \ge A_{\mathrm{seg}}(\theta,\phi)$.
+\end{proof}
+
+\begin{lemma}[Global Lipschitz constants of $\Fcal_{m,\beta,w}$]\label{lem:lip}
+Whenever $\beta_j \in (\frac{\pi}{3}, \frac{\pi}{2})$ and $m + \sum_{j=1}^r w_j = 1$, for all $(\theta, \phi), (\theta_0, \phi_0) \in \R^2$,
+\[
+  \abs{\Fcal_{m,\beta,w}(\theta,\phi) - \Fcal_{m,\beta,w}(\theta_0,\phi_0)} \;\le\; \frac{2-m}{4}\abs{\theta - \theta_0} + \frac{1}{2}\abs{\phi - \phi_0}.
+\]
+\end{lemma}
+
+\begin{proof}
+Pointwise maxima do not exceed the maximum Lipschitz constant of their branches, and $\beta_j > \frac{\pi}{3}$ implies $0 < \cos\beta_j < \frac{1}{2}$. With respect to $\theta$: $\mathrm{Lip}_\theta(A_{\mathrm{seg}}) \le \frac{1}{2}$, $\mathrm{Lip}_\theta(Q_{\beta_j}) = 0$, and $\mathrm{Lip}_\theta(P_{\beta_j}) \le 1 + \cos\beta_j < 2$, yielding $\frac{m}{2}\cdot\frac{1}{2} + \sum_{j=1}^r \frac{w_j}{4}\cdot 2 = \frac{2-m}{4}$. With respect to $\phi$: $\mathrm{Lip}_\phi(A_{\mathrm{seg}}) \le 1$, $\mathrm{Lip}_\phi(Q_{\beta_j}) \le \max(2\cos\beta_j, 1) = 1$, and $\mathrm{Lip}_\phi(P_{\beta_j}) \le 1 + \cos\beta_j < 2$, yielding $\frac{m}{2}\cdot 1 + \sum_{j=1}^r \frac{w_j}{4}\cdot 2 = \frac{1}{2}$.
+\end{proof}
+
+\begin{proposition}[Region M1 certified $\ge 0.240044418305$]\label{prop:M1}
+For all $\theta \in [0.220, \frac{\pi}{6}] \subseteq [0.220, 0.523598775599]$, the nine arch cap-worms $K^{(1)}, \dots, K^{(9)}$ of Table~\ref{tab:capworms} together with $\Wcal$ certify $\area(C') \ge 0.240044418305 > \astar$.
+\end{proposition}
+
+\begin{proof}
+Partition $[0.220, 0.523598775599]$ into the nine contiguous slabs of Table~\ref{tab:M1}. On each slab $[\underline{\theta}_s, \overline{\theta}_s] \times [0, 2\overline{\pi}]$, build a uniform $N_\theta \times N_\phi$ grid with integer-truncated cell centers $(\theta_{it}, \phi_{ip})$ and conservative half-widths $r_\theta = (\lceil 10^{12}(\overline{\theta}_s - \underline{\theta}_s)/(2N_\theta)\rceil + 1)\times 10^{-12}$ and $r_\phi = (\lceil 10^{12}\cdot 2\overline{\pi}/(2N_\phi)\rceil + 1)\times 10^{-12}$. Evaluating $\underline{\Fcal}^{(s)}(\theta_{it}, \phi_{ip})$ in pure \texttt{\_\_int128} interval arithmetic (\texttt{certify\_region\_M1}, lines~217--298) and subtracting the ceiling Lipschitz deduction $\mathrm{ded}_s$ from Lemma~\ref{lem:lip} produces the certified bounds in Table~\ref{tab:M1}, whose minimum is $0.240044418305 > 0.24$.
+\end{proof}
+
+\begin{table}[!ht]
+\centering
+\caption{Exact \texttt{\_\_int128} certification of Region~M1 on $[0.220,\, 0.523598775599]$ (\texttt{logs/seal\_02400\_M.log}).}
+\label{tab:M1}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Slab} & \textbf{$\theta$-interval} & \textbf{Worm} & \textbf{Grid $N_\theta \times N_\phi$} & \textbf{Grid min / Lip.\ deduction} & \textbf{Certified LB} \\
+\midrule
+1 & $[0.220,\; 0.235]$ & $K^{(1)}$ & $240 \times 48000$ & $0.240090424925 - 0.000046006620$ & $\mathbf{0.240044418305}$ \\
+2 & $[0.235,\; 0.260]$ & $K^{(2)}$ & $200 \times 32000$ & $0.240263263811 - 0.000075670309$ & $\mathbf{0.240187593502}$ \\
+3 & $[0.260,\; 0.300]$ & $K^{(3)}$ & $200 \times 24000$ & $0.240480508960 - 0.000107923174$ & $\mathbf{0.240372585786}$ \\
+4 & $[0.300,\; 0.360]$ & $K^{(4)}$ & $220 \times 28000$ & $0.240331665336 - 0.000114344701$ & $\mathbf{0.240217320635}$ \\
+5 & $[0.360,\; 0.405]$ & $K^{(5)}$ & $220 \times 32000$ & $0.240195875600 - 0.000093065913$ & $\mathbf{0.240102809687}$ \\
+6 & $[0.405,\; 0.422]$ & $K^{(6)}$ & $200 \times 36000$ & $0.240162272014 - 0.000061969539$ & $\mathbf{0.240100302475}$ \\
+7 & $[0.422,\; 0.440]$ & $K^{(7)}$ & $240 \times 48000$ & $0.240101913064 - 0.000048935116$ & $\mathbf{0.240052977948}$ \\
+8 & $[0.440,\; 0.465]$ & $K^{(8)}$ & $220 \times 36000$ & $0.240145487683 - 0.000068199867$ & $\mathbf{0.240077287816}$ \\
+9 & $[0.465,\; 0.523598775599]$ & $K^{(9)}$ & $240 \times 36000$ & $0.240191832147 - 0.000096442602$ & $\mathbf{0.240095389545}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Region M0 certified via $3$D joint mixed-area octree]\label{prop:M0}
+For all $(\theta, t_{T,x}, t_{T,y})$ in $[0.170, 0.220] \times [-X_{\max}, X_{\max}] \times [-Y_{\max}, Y_{\max}]$, the cap-worm pool $\{J^{(1)}, \dots, J^{(11)}, K^{(1)}\}$ together with $L, T, \Wcal$ certifies $\area(C') \ge 0.240000000000$.
+\end{proposition}
+
+\begin{proof}
+Because $0 = \frac{1}{2}v_0 + \frac{1}{2}v_1 \in L \subseteq C'$ and the five placed vertices $P_0, P_1 \in L$ and $P_2, P_3, P_4 \in t_T + R(\theta)T$ lie in $C'$, for every direction $u = (\cos\gamma, \sin\gamma)$ the support function satisfies
+\[
+  h_{C'}(u) \;\ge\; \max\Bigl\{0,\; \max_{0 \le k \le 4} (P_k \cdot u)\Bigr\} \;\ge\; 0.
+\]
+Substituting outward \texttt{\_\_int128} lower bounds of this joint support function into~\eqref{eq:joint-mixed} yields a valid lower bound on $\area(C')$ over any $3$D box $B_3$ and any angle interval $\Phi \subseteq [0, 2\overline{\pi}]$. Starting from $16 \times 8 \times 8 = 1{,}024$ seamless $3$D root boxes (\texttt{certify\_region\_M0\_3D}, lines~303--646), each $3$D box is certified if any of four exact \texttt{\_\_int128} tests succeeds: (1)~broadworm diameter $|P_a - P_b| \ge \DBW$ (Lemma~\ref{lem:diam}); (2)~vertical $y$-span $\ge 2\astar$ (Lemma~\ref{lem:shoelace}(i), $m \in \{3,4\}$); (3)~multiaffine $3$/$4$/$5$-gon shoelace lower bound $\ge \astar$ on $\{P_0,\dots,P_4\}$ (Lemma~\ref{lem:shoelace}(i)); or (4)~adaptive $1$D bisection of $\phi \in [0, 2\overline{\pi}]$ (starting from $128$ seamless intervals, max depth~$12$) certifying~\eqref{eq:joint-mixed} $\ge \astar$ for some worm in the pool across all $\phi \in [0, 2\overline{\pi}]$. Running \texttt{./seal\_02400\_exact M} exhausts all $1{,}024$ roots in $48{,}499$ exact $3$D leaves and $95{,}974 = 2 \times 48{,}499 - 1{,}024$ nodes ($3.84\text{\,s}$, \texttt{logs/seal\_02400\_M.log}).
+\end{proof}
+
+\section{Narrow-Band Slivers Region L and Region R (\texorpdfstring{$32.5\%$}{32.5\%})}\label{sec:slivers}
+
+On Regions~L, R1, R2A, and R2B we track the $17$ placed vertices $P_0, \dots, P_{16} \in C'$ of the core worms $\{L, T, \UK, \CK, \Usq\}$ along with $\Wcal$. For an index-distinct ring $\Pcal = (Q_0, \dots, Q_{m-1})$ of points in $C'$ (allowing coincidences between vertices of different worms), write $u \times v := u_x v_y - u_y v_x$, $[ABC] := \frac{1}{2}(B - A)\times(C - A)$, and the shoelace functional $F(\Pcal) := \frac{1}{2}\sum_{r=0}^{m-1} Q_r \times Q_{(r+1)\bmod m}$.
+
+\begin{lemma}[Three complete geometric criteria for shoelace soundness]\label{lem:shoelace}
+Let $Q_0, \dots, Q_{m-1} \in H$ for a compact convex set $H \subset \R^2$. If any of the following holds, then $F(\Pcal) \le \area(\conv(\Pcal)) \le \area(H)$:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=1pt]
+  \item \emph{Unconditional small-ring criterion ($3 \le m \le 5$):} holds for every $m$-tuple in $\R^2$ with no ordering or convexity assumptions.
+  \item \emph{Strict fan criterion ($m \ge 6$):} after cyclic relabeling, $(Q_1 - Q_0)\times(Q_r - Q_0) > 0$ for all $2 \le r \le m-1$ and $(Q_r - Q_0)\times(Q_{r+1} - Q_0) > 0$ for all $2 \le r \le m-2$.
+  \item \emph{Nondegenerate chord recursion ($m \ge 6$):} after cyclic relabeling, there exists $2 \le j \le m-2$ such that $Q_0 \neq Q_j$, $(Q_r - Q_0)\times(Q_j - Q_0) \ge 0$ for all $1 \le r < j$, $(Q_j - Q_0)\times(Q_r - Q_0) \ge 0$ for all $j < r \le m-1$, and both subrings $\Pcal_1 = (Q_0, \dots, Q_j)$ and $\Pcal_2 = (Q_j, \dots, Q_{m-1}, Q_0)$ recursively satisfy Lemma~\ref{lem:shoelace}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For $m = 3$, $F = [Q_0Q_1Q_2] \le \area(\conv(\Pcal))$. For $m = 4$, $F = [Q_0Q_1Q_2] + [Q_0Q_2Q_3]$: if either summand is $\le 0$, then $F \le \max(|[Q_0Q_1Q_2]|, |[Q_0Q_2Q_3]|) \le \area(\conv(\Pcal))$; if both are $> 0$, then $Q_0 \neq Q_2$ and $Q_1, Q_3$ lie on strictly opposite sides of the line $Q_0Q_2$, so the two triangles have disjoint interiors inside $\conv(\Pcal)$.
+
+For $m = 5$, let $H_5 := \conv\{Q_0, \dots, Q_4\}$. Because $F(X_0, \dots, X_4)$ is affine in each coordinate $X_r$ separately, its maximum over the compact product $H_5^5$ is achieved at some extreme-point $5$-tuple $\mathcal{V} = (V_0, \dots, V_4) \in (\ext H_5)^5$. If $\mathcal{V}$ repeats a vertex ($V_p = V_q$, $p \neq q$), then the cyclic distance in $\Z_5$ is either~$1$ (removing the zero edge collapses to $m = 4$) or~$2$ (say $V_0 = V_2$, where the back-and-forth ear $(V_0, V_1, V_0)$ contributes $\frac{1}{2}(V_0\times V_1 + V_1\times V_0) = 0$, collapsing to $m = 3$), both settled above. Otherwise $V_0, \dots, V_4$ are distinct, so $H_5$ is a strictly convex pentagon with counterclockwise vertices $P_0, \dots, P_4$, whence $[P_iP_jP_k] > 0$ for all $0 \le i < j < k \le 4$. Under the cyclic action $\Z_5$, the $4! = 24$ directed $5$-cycles split into $8$ orbits ($1+1+5+5+5+5+1+1 = 24$). Seven orbits satisfy positive-triangle polynomial identities:
+\begin{align*}
+  (P_0,P_1,P_2,P_3,P_4):\;& \area(H_5)-F = 0, \\
+  (P_0,P_4,P_3,P_2,P_1):\;& \area(H_5)-F = 2\area(H_5) > 0, \\
+  (P_0,P_1,P_2,P_4,P_3):\;& \area(H_5)-F = [P_0P_3P_4]+[P_2P_3P_4] > 0, \\
+  (P_0,P_1,P_3,P_4,P_2):\;& \area(H_5)-F = [P_0P_2P_4]+[P_1P_2P_3] > 0, \\
+  (P_0,P_1,P_4,P_3,P_2):\;& \area(H_5)-F = [P_0P_2P_3]+[P_0P_3P_4]+[P_1P_2P_4]+[P_2P_3P_4] > 0, \\
+  (P_0,P_2,P_1,P_4,P_3):\;& \area(H_5)-F = [P_0P_1P_2]+[P_0P_3P_4]+[P_1P_2P_4]+[P_2P_3P_4] > 0, \\
+  (P_0,P_3,P_1,P_4,P_2):\;& \area(H_5)-F = [P_0P_1P_2]+[P_0P_2P_3]+[P_0P_2P_4]+[P_1P_3P_4] > 0.
+\end{align*}
+For the sole remaining orbit---the counterclockwise pentagram $(P_0,P_2,P_4,P_1,P_3)$---apply an orientation-preserving affine map sending $P_0 \mapsto (0,0)$, $P_1 \mapsto (1,0)$, $P_4 \mapsto (0,1)$, and write $P_2 = (x_2, y_2)$, $P_3 = (x_3, y_3)$. Setting the strictly positive quantities $a := 2[P_0P_1P_2] = y_2$, $b := 2[P_0P_3P_4] = x_3$, $u := 2[P_1P_2P_4] = x_2+y_2-1$, and $v := 2[P_1P_3P_4] = x_3+y_3-1$, direct expansion gives $\Delta_{123} := 2[P_1P_2P_3] = uv - av - bu + u > 0$, $\Delta_{234} := 2[P_2P_3P_4] = uv - av - bu + v > 0$, and
+\[
+  2\bigl(\area(H_5) - F(P_0,P_2,P_4,P_1,P_3)\bigr) \;=\; uv - av - bu + a + b.
+\]
+If $u \le a+b$, this equals $\Delta_{123} + (a+b-u) > 0$; if $v \le a+b$, it equals $\Delta_{234} + (a+b-v) > 0$; if both $u > a+b$ and $v > a+b$, substituting $s = u-a-b > 0$ and $t = v-a-b > 0$ yields $as + bt + st + a + b > 0$.
+
+(ii) The first condition confines all rays $\overrightarrow{Q_0 Q_r}$ ($r \ge 2$) to the open half-plane $\theta_r \in (0, \pi)$ measured counterclockwise from $\overrightarrow{Q_0 Q_1}$; the second enforces $0 = \theta_1 < \theta_2 < \dots < \theta_{m-1} < \pi$, so the $m-2$ open triangles $\triangle Q_0 Q_r Q_{r+1}$ ($1 \le r \le m-2$) are pairwise disjoint inside $\conv(\Pcal)$ and sum to $F(\Pcal)$.
+
+(iii) Since $Q_0 \neq Q_j$, the line $Q_0 Q_j$ partitions $\R^2$ into two closed half-planes $H^-, H^+$ with disjoint interiors containing $\conv(\Pcal_1)$ and $\conv(\Pcal_2)$, respectively, while the closing chords $Q_j \to Q_0$ and $Q_0 \to Q_j$ cancel in $F(\Pcal) = F(\Pcal_1) + F(\Pcal_2) \le \area(\conv(\Pcal_1)) + \area(\conv(\Pcal_2)) \le \area(\conv(\Pcal))$.
+\end{proof}
+
+We next prove the new geometric lemma powering the $9$D branch-and-bound speedup at $\astar = 0.24$.
+
+\begin{lemma}[Broadworm Width-Deficit Certificate]\label{lem:wdef}
+Let $C' \subset \R^2$ be a compact convex set containing both a ring $\Pcal = (Q_0, \dots, Q_{m-1})$ satisfying Lemma~\ref{lem:shoelace} and an isometric copy of $\Wcal$ (so $\width_u(C') \ge \bpoly$ for every $u \in S^1$). Fix an angle $g \in \R$, unit normal $u := (\cos g, \sin g)$, and right-hand unit tangent $\tau := (\sin g, -\cos g)$ (so $\tau \times u = +1$), and define coordinates $X(p) := p\cdot\tau$, $Y(p) := p\cdot u$. Suppose six vertices $t_1, t_2, t_3, b_1, b_2, b_3 \in \Pcal$ ($t_1 \neq t_2 \neq t_3$, $b_1 \neq b_2 \neq b_3$) satisfy:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em, itemsep=1pt]
+  \item \emph{Supporting cap edges:} for every $q \in \Pcal$ and every edge $(e_a, e_b)$ in $\{(t_1, t_2),\allowbreak (t_2, t_3),\allowbreak (b_1, b_2),\allowbreak (b_2, b_3)\}$, one has $(e_b - e_a)\times(q - e_a) \ge 0$;
+  \item \emph{Cap geometry:} the lateral and vertical projections
+  \begin{align*}
+    d_{R,t} &:= X(t_1) - X(t_2) \ge 0, & d_{L,t} &:= X(t_2) - X(t_3) \ge 0, \\
+    h_{R,t} &:= Y(t_2) - Y(t_1) > 0,   & h_{L,t} &:= Y(t_2) - Y(t_3) > 0, \\
+    d_{L,b} &:= X(b_2) - X(b_1) \ge 0, & d_{R,b} &:= X(b_3) - X(b_2) \ge 0, \\
+    h_{L,b} &:= Y(b_1) - Y(b_2) > 0,   & h_{R,b} &:= Y(b_3) - Y(b_2) > 0,
+  \end{align*}
+  yield positive cap slopes
+  \begin{align*}
+    c_+ &:= \min\!\left(d_{L,t} + \frac{h_{L,t} d_{R,t}}{h_{R,t}},\; d_{R,t} + \frac{h_{R,t} d_{L,t}}{h_{L,t}}\right) > 0, \\
+    c_- &:= \min\!\left(d_{R,b} + \frac{h_{R,b} d_{L,b}}{h_{L,b}},\; d_{L,b} + \frac{h_{L,b} d_{R,b}}{h_{R,b}}\right) > 0;
+  \end{align*}
+  \item \emph{Top/bottom outer-triangle separation:} all four conditions hold:
+  \begin{align*}
+    \bigl(Y(t_1) \ge Y(b_1)\ \lor\ X(t_2) \ge X(b_2)\bigr), \qquad & Y(t_1) \ge Y(b_3), \\
+    Y(t_3) \ge Y(b_1), \qquad & \bigl(Y(t_3) \ge Y(b_3)\ \lor\ X(b_2) \ge X(t_2)\bigr).
+  \end{align*}
+\end{enumerate}
+Then for every real constant $c$ with $0 \le c \le \min(c_+, c_-)$, unconditionally (regardless of whether $\bpoly - (Y(t_2) - Y(b_2))$ is positive or negative),
+\begin{equation}\label{eq:wdef}
+  \area(C') \;\ge\; F(\Pcal) \;+\; \frac{c}{2}\bigl(\bpoly - (t_2 - b_2)\cdot u\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $P := \conv(\Pcal) \subseteq C'$. By Lemma~\ref{lem:shoelace}, $F(\Pcal) \le \area(P)$. In the positively oriented orthonormal frame $(\tau, u)$, supporting condition~(1) for $t_1 \to t_2$ and $t_2 \to t_3$ states that every $q = (X, Y) \in P$ obeys
+\begin{equation}\label{eq:top-halfplanes}
+  h_{R,t}(X - X(t_2)) + d_{R,t}(Y - Y(t_2)) \le 0, \qquad
+  -h_{L,t}(X - X(t_2)) + d_{L,t}(Y - Y(t_2)) \le 0.
+\end{equation}
+Taking $h_{L,t}$ times the first plus $h_{R,t}$ times the second gives $(h_{L,t}d_{R,t} + h_{R,t}d_{L,t})(Y - Y(t_2)) \le 0$. Since $c_+ > 0$ implies $d_{R,t} + d_{L,t} > 0$ and hence $h_{L,t}d_{R,t} + h_{R,t}d_{L,t} > 0$, we obtain $Y(q) \le Y(t_2)$ for all $q \in P$; symmetrically, $Y(q) \ge Y(b_2)$ for all $q \in P$. Thus $w_P(u) := Y(t_2) - Y(b_2) = (t_2 - b_2)\cdot u$ is the exact width of $P$ in direction~$u$.
+
+If $\bpoly - w_P(u) \le 0$, then since $c \ge 0$, the right-hand side of~\eqref{eq:wdef} is at most $F(\Pcal) \le \area(P) \le \area(C')$. Assume therefore that $\bpoly > w_P(u)$. Because $C'$ contains a rigid copy of $\Wcal$, there exist $A_+, A_- \in C'$ with $Y(A_+) - Y(A_-) \ge \bpoly$. Set $\delta_+ := \max(0, Y(A_+) - Y(t_2)) \ge 0$ and $\delta_- := \max(0, Y(b_2) - Y(A_-)) \ge 0$; then $\delta_+ + \delta_- \ge \bpoly - w_P(u) > 0$.
+
+When $\delta_+ > 0$, write $\xi := X(A_+) - X(t_2)$. The signed areas of the outer triangles $\triangle(t_1, A_+, t_2)$ and $\triangle(t_2, A_+, t_3)$ outside $P$ are $A_R(\xi) := \frac{1}{2}(h_{R,t}\xi + d_{R,t}\delta_+)$ and $A_L(\xi) := \frac{1}{2}(-h_{L,t}\xi + d_{L,t}\delta_+)$. Define $T_R := \triangle(t_1, A_+, t_2)$ if $A_R(\xi) > 0$ (and $\emptyset$ otherwise), and $T_L := \triangle(t_2, A_+, t_3)$ if $A_L(\xi) > 0$ (and $\emptyset$ otherwise). By~\eqref{eq:top-halfplanes}, $T_R^\circ$ and $T_L^\circ$ lie in the open exterior half-planes of $t_1 \to t_2$ and $t_2 \to t_3$, so they are disjoint from $P$, disjoint from each other (separated by the ray $t_2 \to A_+$), and contained in $C'$ by convexity. Moreover, $\xi \mapsto \max(A_R(\xi), 0) + \max(A_L(\xi), 0)$ is piecewise linear and convex with breakpoints $\xi_1 = -\frac{d_{R,t}}{h_{R,t}}\delta_+ \le 0$ and $\xi_2 = \frac{d_{L,t}}{h_{L,t}}\delta_+ \ge 0$, attaining its global minimum at $\xi_1$ or $\xi_2$:
+\[
+  \area(T_R \cup T_L) = \max(A_R(\xi), 0) + \max(A_L(\xi), 0) \;\ge\; \min\bigl(A_L(\xi_1), A_R(\xi_2)\bigr) \;=\; \frac{c_+}{2}\delta_+.
+\]
+By $180^\circ$ symmetry, when $\delta_- > 0$, the outer bottom triangles $B_L \subseteq \triangle(b_1, b_2, A_-)$ and $B_R \subseteq \triangle(b_2, b_3, A_-)$ lie in $C' \setminus P$, have disjoint interiors, and satisfy $\area(B_L \cup B_R) \ge \frac{c_-}{2}\delta_-$.
+
+It remains to verify that $(T_R^\circ \cup T_L^\circ) \cap (B_L^\circ \cup B_R^\circ) = \emptyset$. Every point $(X, Y)$ in $T_R^\circ, T_L^\circ, B_L^\circ, B_R^\circ$ satisfies $Y > Y(t_1)$, $Y > Y(t_3)$, $Y < Y(b_1)$, and $Y < Y(b_3)$, respectively. Thus $Y(t_1) \ge Y(b_3)$ separates $T_R^\circ$ from $B_R^\circ$, and $Y(t_3) \ge Y(b_1)$ separates $T_L^\circ$ from $B_L^\circ$. For $(T_R^\circ, B_L^\circ)$, if $Y(t_1) \ge Y(b_1)$ they are separated horizontally; otherwise hypothesis~(3) gives $X(t_2) \ge X(b_2)$. Suppose $(X, Y) \in T_R^\circ \cap B_L^\circ$: since $b_1, t_1 \in P$ and $t_2, b_2$ are the global $Y$-extrema of $P$, we have $Y(b_2) \le Y(t_1) < Y < Y(b_1) \le Y(t_2)$. On $T_R^\circ$ (the negation of the first inequality in~\eqref{eq:top-halfplanes}), $Y < Y(t_2)$ and $d_{R,t} \ge 0$ force $h_{R,t}(X - X(t_2)) > -d_{R,t}(Y - Y(t_2)) \ge 0$, hence $X > X(t_2)$; on $B_L^\circ$ (the open exterior half-plane of $b_1 \to b_2$), $Y > Y(b_2)$ and $d_{L,b} \ge 0$ force $h_{L,b}(X - X(b_2)) < -d_{L,b}(Y - Y(b_2)) \le 0$, hence $X < X(b_2)$, contradicting $X(t_2) \ge X(b_2)$. The pair $(T_L^\circ, B_R^\circ)$ under $X(b_2) \ge X(t_2)$ is symmetric. Therefore $P$, $T_R \cup T_L$, and $B_L \cup B_R$ are pairwise interior-disjoint subsets of $C'$, giving
+\[
+  \area(C') \;\ge\; \area(P) + \frac{c_+}{2}\delta_+ + \frac{c_-}{2}\delta_- \;\ge\; F(\Pcal) + \frac{c}{2}(\delta_+ + \delta_-) \;\ge\; F(\Pcal) + \frac{c}{2}\bigl(\bpoly - (t_2 - b_2)\cdot u\bigr). \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Local rotation centering and multiaffine degree-$2$ polynomial lower bounds]\label{lem:multiaffine}
+Let $\B = \prod_{b=1}^{N_B}([\underline{\phi}_b, \overline{\phi}_b] \times [\underline{t}_{b,x}, \overline{t}_{b,x}] \times [\underline{t}_{b,y}, \overline{t}_{b,y}])$ ($N_B = 3$ in $9$D; $N_B = 4$ in $12$D with $\Usq$) have angle midpoints $\phi_{b,0}$ and half-widths $\rho_b := \max(\overline{\phi}_b - \phi_{b,0}, \phi_{b,0} - \underline{\phi}_b) < \frac{\pi}{2}$. Writing $u_a^{(0)} := R(\phi_{b,0})v_a$, local rotation variables $c_b := \cos(\phi_b - \phi_{b,0}) \in [\cos\rho_b, 1]$, $s_b := \sin(\phi_b - \phi_{b,0}) \in [-\sin\rho_b, \sin\rho_b]$, and centered normalized coordinates $(t_{b,x}, t_{b,y}, c_b, s_b)_{b=1}^{N_B} = (m_j + r_j u_j)_{j=1}^{4N_B}$ ($u \in [-1,1]^{4N_B}$):
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=1pt]
+  \item For any same-body vertex pair $(a, a')$, $(R(\phi_b)v_a)\times(R(\phi_b)v_{a'}) = v_a \times v_{a'}$ cancels $c_b^2 + s_b^2$ analytically, so every edge cross product $P_a \times P_{a'}$, every three-point determinant $(P_b - P_a)\times(P_c - P_a)$, every linear projection $P_a \cdot u$, and every convex combination $\sum_{i=1}^n \lambda_i\bigl(F(\Pcal_i) + \frac{c_i}{2}(\bpoly - (t_{2,i} - b_{2,i})\cdot u_i)\bigr)$ is a square-free multiaffine degree-$2$ polynomial $\widetilde{F}(u) = A_0 + \sum_{j=1}^{4N_B} A_j u_j + \sum_{1 \le j < k \le 4N_B} A_{jk} u_j u_k$.
+  \item Whenever real coefficients are enclosed by intervals $A_0 \in [\underline{A}_0, \overline{A}_0]$, $A_j \in [\underline{A}_j, \overline{A}_j]$, $A_{jk} \in [\underline{A}_{jk}, \overline{A}_{jk}]$,
+  \[
+    \inf_{u \in [-1,1]^{4N_B}} \widetilde{F}(u) \;\ge\; \underline{A}_0 - \sum_{j=1}^{4N_B} \max(|\underline{A}_j|, |\overline{A}_j|) - \sum_{1 \le j < k \le 4N_B} \max(|\underline{A}_{jk}|, |\overline{A}_{jk}|).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Immediate from $P_a = t_b + (c_b u_{a,x}^{(0)} - s_b u_{a,y}^{(0)},\; s_b u_{a,x}^{(0)} + c_b u_{a,y}^{(0)})$, the cross-body bilinearity of $P_a \times P_{a'}$, the same-body identity $(t_b + R(\phi_b)v_a)\times(t_b + R(\phi_b)v_{a'}) = t_b \times R(\phi_b - \phi_{b,0})(u_{a'}^{(0)} - u_a^{(0)}) + v_a \times v_{a'}$, and the triangle inequality over $|u_j| \le 1$, $|u_j u_k| \le 1$. When $\lambda_i > 0$, $\sum_{i=1}^n \lambda_i = 1$, and each term is certified valid on $\B$ by Lemmas~\ref{lem:shoelace} and~\ref{lem:wdef}, $\inf_{u} \widetilde{F}(u) \ge \astar$ contradicts $\area(C') < \astar$ throughout $\B$.
+\end{proof}
+
+\begin{proposition}[Coupled $9$D $\to$ Lazy-$12$D exhaustive certification of Regions~L and~R]\label{prop:slivers}
+The four sliver partitions Region~L, Region~R1, Region~R2A, and Region~R2B are covered by $6{,}144$ seamless $9$D root boxes ($1{,}024$ on L, $1{,}024$ on R1, $2{,}048$ on R2A, $2{,}048$ on R2B; Table~\ref{tab:slivers}). Every accepted $9$D/$12$D leaf and every pruned closed-overlap contraction tail is independently certified in pure \texttt{\_\_int128} arithmetic by \texttt{code/seal\_02400\_exact.cpp} using Lemmas~\ref{lem:diam}, \ref{lem:shoelace}, \ref{lem:wdef}, and~\ref{lem:multiaffine}, with mandatory binary-tree conservation assertions $N_9 = 2(L_9 + H_{12}) - R_9$ and $N_{12} = 2L_{12} - H_{12}$. Exhausting all four partitions certifies $50{,}129{,}825$ exact $9$D leaves ($100{,}788{,}248$ $9$D nodes) and $267{,}371$ lazy $12$D handoffs yielding $10{,}566{,}970$ exact $12$D leaves ($20{,}866{,}569$ $12$D nodes) in $500.90\text{\,s}$ wall-clock time on a $122$-core AMD EPYC~9354 server.
+\end{proposition}
+
+\begin{remark}[Role of per-partition handoff tuning]
+The runtime environment parameters \texttt{HO\_A0} and \texttt{HO\_REM} (lines~1936--1937 of \texttt{code/seal\_02400\_exact.cpp}) control only the heuristic threshold at which a $9$D box lifts to $12$D, with zero effect on mathematical soundness or source SHA-256. Regions~L, R2A, and R2B use \texttt{HO\_A0=0.00100}, \texttt{HO\_REM=0.00150} so boxes entering Keller's valley lift cleanly to $12$D (averaging $37$--$42$ $12$D leaves per handoff). Region~R1 uses the default \texttt{HO\_A0=-0.00500}, \texttt{HO\_REM=0.00020}: near $\phi_T \approx 0.8825$, the five-worm family $\{L, T, \UK, \CK, \Usq\}$ without broadworm width-deficit attains a local minimum of $0.239956 < 0.24$, whereas $\Wcal$ imposes a width deficit of $+0.0013$ that Lemma~\ref{lem:wdef} certifies in $9$D ($\ge 0.24021$) with zero $12$D handoffs.
+\end{remark}
+
+\begin{table}[!ht]
+\centering
+\caption{Completed exhaustive $9$D $\to$ Lazy-$12$D certification across Regions~L, R1, R2A, and R2B (\texttt{code/seal\_02400\_exact.cpp}, $\astar = 0.240000000000$, $122$-core AMD EPYC~9354; verbatim counts from \texttt{logs/seal\_02400\_\{L,R1,R2A,R2B\}.log}). Every row satisfies $N_9 = 2(L_9 + H_{12}) - R_9$ and $N_{12} = 2L_{12} - H_{12}$.}
+\label{tab:slivers}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Part.} & \textbf{$\phi_T$ interval} & \textbf{$R_9$} & \textbf{9D leaves $L_9$} & \textbf{12D HO $H_{12}$} & \textbf{12D leaves $L_{12}$} & \textbf{Total nodes} & \textbf{Time (s)} \\
+\midrule
+L     & $[0,\; 0.170000000000]$ & $1{,}024$ & $3{,}026{,}390$ & $45$ & $1{,}792$ & $6{,}055{,}385$ & $15.51$ \\
+R1    & $[0.877197551196,\; 0.962197551197]$ & $1{,}024$ & $27{,}608{,}045$ & $0$ & $0$ & $55{,}215{,}066$ & $245.75$ \\
+R2A   & $[0.962197551196,\; 1.004697551197]$ & $2{,}048$ & $8{,}776{,}227$ & $126{,}554$ & $4{,}646{,}121$ & $26{,}969{,}202$ & $101.04$ \\
+R2B   & $[1.004697551196,\; 1.047197551197]$ & $2{,}048$ & $10{,}719{,}163$ & $140{,}772$ & $5{,}919{,}057$ & $33{,}415{,}164$ & $138.60$ \\
+\midrule
+\textbf{Total} & \textbf{All slivers ($32.5\%$)} & $\mathbf{6{,}144}$ & $\mathbf{50{,}129{,}825}$ & $\mathbf{267{,}371}$ & $\mathbf{10{,}566{,}970}$ & $\mathbf{121{,}654{,}817}$ & $\mathbf{500.90}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Combining Lemmas~\ref{lem:sym} and~\ref{lem:diam} reduces any counterexample $\area(C) < 0.24$ to a normalized placement with $\phi_T \in [0, \pi/3] \subseteq [0, 1.047197551197]$. Propositions~\ref{prop:M1} and~\ref{prop:M0} eliminate Region~M ($[0.170, 0.877197551196]$), and Proposition~\ref{prop:slivers} eliminates Regions~L, R1, R2A, and R2B, establishing a contradiction in all cases.
+\end{proof}
+
+\appendix
+
+\section{Zero-Float \texorpdfstring{\texttt{\_\_int128}}{\_\_int128} Arithmetic and Soundness Invariants}\label{app:interval}
+
+All verified quantities in \texttt{code/seal\_02400\_exact.cpp} are represented in signed $128$-bit integer fixed-point arithmetic (\texttt{\_\_int128\_t}) at scale $S = 10^{12}$ with runtime assertions enabled (\texttt{-UNDEBUG}). Double-precision floating-point arithmetic is confined strictly to an untrusted heuristic oracle proposing split axes, candidate rings, tilt angles, and Frank--Wolfe weights.
+
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=2pt]
+  \item \emph{Exact signed directed multiplication and overflow guard.} For every product $a \cdot b$, \texttt{mul\_dn} and \texttt{mul\_up} (lines~60--69) assert $|a|, |b| < 10^{18}$, guaranteeing $|ab| < 10^{36} < \frac{1}{170}(2^{127}-1)$, and explicitly handle negative products $p = -q < 0$ via $-((q+S-1)/S) = \lfloor p/S \rfloor$ and $-(q/S) = \lceil p/S \rceil$ to eliminate C++ truncation-toward-zero bias.
+  \item \emph{Alternating Taylor trigonometric brackets.} For $x \in [0, 2S]$ (asserted at entry in \texttt{cos\_lo\_0\_2}, \texttt{cos\_hi\_0\_2}, \texttt{sin\_hi\_0\_2}, lines~96--125), successive remainder terms satisfy $\hat{x}^2/((2m+1)(2m+2)) \le 4/132 < 1$ ($m \ge 5$), so degree-$10$ lower and degree-$12$/$13$ upper truncations with outward termwise rounding give rigorous enclosures. General intervals are reduced modulo $2[\underline{\pi}, \overline{\pi}]$ outward into $[-\overline{\pi}, \overline{\pi}]$, reflected via $\cos|x| = -\cos|\pi - |x||$ with \texttt{iv\_abs(\{PI\_LO - ax.hi, PI\_HI - ax.lo\})} whenever the midpoint exceeds $1.6S$, and widened by the exact integer radius $r$ using $|\cos'| \le 1$.
+  \item \emph{Outward vertex enclosures.} All irrational and non-terminating local vertex coordinates ($T$'s $\sqrt{3}$, $\UK$'s $\beta_U = \frac{11\pi}{24}$ cosines/sines and centroid shift, $\CK$'s $\sqrt{8745}/1024$, and $\Usq$'s $\pm\frac{1}{6}$) are initialized as rigorous intervals \texttt{PtIv} in \texttt{PlacedSetup::init} (lines~721--776) and propagated through \texttt{same\_cross}, \texttt{u0}, and all multiaffine polynomial coefficients.
+  \item \emph{Closed-overlap contraction, splitting, and work-stealing conservation.} Every domain contraction tail certifies $[\mathrm{tc}, \mathrm{hi}]$ or $[\mathrm{lo}, \mathrm{tc}]$ and shrinks the remaining box to $[\mathrm{lo}, \mathrm{tc}]$ or $[\mathrm{tc}, \mathrm{hi}]$ (closed overlap at $\mathrm{tc}$, zero gap). Every $3$D/$9$D/$12$D binary split asserts $\mathrm{lo} < \mathrm{mid} < \mathrm{hi}$ and overlaps at $\mathrm{mid}$. The \texttt{std::thread} work-stealing queue (lines~2118--2214) synchronizes \texttt{work\_q} and \texttt{active\_workers} under a single mutex and enforces exact full-binary-tree node conservation $N_9 = 2(L_9 + H_{12}) - R_9$ and $N_{12} = 2L_{12} - H_{12}$ before exit.
+\end{enumerate}
+
+\section{Lemma-to-Code Audit Map and SHA-256 Manifest}\label{app:audit}
+
+Table~\ref{tab:audit-map} links every analytical step of this paper to its exact implementation in \texttt{code/seal\_02400\_exact.cpp} and to its independent adversarial cross-check in \texttt{code/verify\_primitives\_fuzz.cpp}.
+
+\begin{table}[!ht]
+\centering
+\caption{Lemma-to-code audit map linking every certified proof step to exact functions and line ranges.}
+\label{tab:audit-map}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.36\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} @{}}
+\toprule
+\textbf{Paper Result / Step} & \textbf{Primary Verifier (\texttt{seal\_02400\_exact.cpp})} & \textbf{Cross-Check (\texttt{verify\_primitives\_fuzz.cpp})} \\
+\midrule
+Fixed-point \& \texttt{isqrt} (App.~\ref{app:interval}(i)) & \texttt{mul\_dn/up}, \texttt{iv\_*}, \texttt{isqrt\_floor/ceil} (L60--94) & Suite 1/6: exact floor/ceil on boundaries + $200{,}000$ signed pairs \\
+Trig.\ brackets (App.~\ref{app:interval}(ii)) & \texttt{cos\_lo/hi\_0\_2}, \texttt{sin\_hi\_0\_2}, \texttt{*\_point\_iv} (L96--142) & Suite 2/6: $20{,}000+$ random \& $\pm\pi, 1.6, \pi/2$-straddling ivs \\
+Broadworm $\Wcal$ (Sec.~\ref{sec:witnesses}) & \texttt{certify\_W\_cal24} (L148--188) & Suite 3/6: $\bpoly = 0.438683098484$ \& $\UK$ vertex check \\
+Region~M1 ($9$ $1$D slabs, Prop.~\ref{prop:M1}) & \texttt{CapWorm::init}, \texttt{certify\_region\_M1} (L190--298, L654--665) & Full verbatim run in \texttt{logs/seal\_02400\_M.log} ($\ge 0.2400444$) \\
+Region~M0 ($3$D octree, Prop.~\ref{prop:M0}) & \texttt{certify\_region\_M0\_3D} (L303--646, L668--682) & Full verbatim run in \texttt{logs/seal\_02400\_M.log} ($48{,}499$ leaves) \\
+$17$-vertex init \& \texttt{BoxFrameT} (Lem.~\ref{lem:multiaffine}) & \texttt{PlacedSetup::init} (L721--776), \texttt{BoxFrameT} (L844--886) & Suite 4/6: $300$ $12$D boxes $\times 50$ pts ($15{,}000$ checks) \\
+Multiaffine cross \& proj.\ (Lem.~\ref{lem:multiaffine}) & \texttt{add\_edge\_cross} (L985--1038), \texttt{add\_proj\_term} (L1075--1091) & Suite 4/6: exact shoelace \& \texttt{tri\_det\_poly} LB checks \\
+Shoelace geom.\ checks (Lem.~\ref{lem:shoelace}) & \texttt{verify\_list\_geom\_exact} (L1186--1248) & Suite 5/6: $30{,}000$ $m=6\dots 10$ rings ($149$ over-hull $\to 0$ FP) \\
+Width-deficit cert.\ (Lem.~\ref{lem:wdef}) & \texttt{build\_cand\_poly\_exact} (L1251--1329) & Suite 6/6: $1{,}554$ boxes ($84$ def $>0$, $38{,}850$ adv.\ checks $\to 0$ FP) \\
+$9$D$\to 12$D B\&B \& queue (Prop.~\ref{prop:slivers}) & \texttt{process\_box\_T} (L1382--1977), \texttt{certify\_valley\_box12} (L1980--2016), \texttt{main} (L2019--2238) & Full verbatim logs \texttt{logs/seal\_02400\_\{L,R1,R2A,R2B\}.log} ($500.90\text{\,s}$ total) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{SHA-256 checksums of archived source files.}
+\begin{itemize}[leftmargin=1.8em, itemsep=0pt, topsep=2pt, parsep=0pt]
+  \item \texttt{code/seal\_02400\_exact.cpp}:\\{\scriptsize\texttt{b76e68fea39b559e159a530cd16fbbccbda11923b656b7d0ea1e345b44dc3a40}}
+  \item \texttt{code/verify\_primitives\_fuzz.cpp}:\\{\scriptsize\texttt{45b3ba83d8a9facb14f96d506617a09c2bdc0046d8609dbd0653ab185ff6e250}}
+\end{itemize}
+
+{\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{1.5pt}
+
+\bibitem{Keller2026}
+E.~Keller,
+\emph{Improved bounds for universal convex covers of unit arcs},
+arXiv:2609.21968, September 2026.
+
+\bibitem{KPS2013}
+T.~Khandhawit, D.~Pagonakis, and S.~Sriswasdi,
+\emph{Lower bound for convex hull area and universal cover problems},
+Int.\ J.\ Comput.\ Geom.\ Appl.\ \textbf{23} (2013), no.~3, 197--212 (arXiv:1101.5638).
+
+\bibitem{Moser1966}
+L.~Moser,
+\emph{Poorly formulated unsolved problems of combinatorial geometry},
+mimeographed list, 1966.
+
+\bibitem{NorwoodPoole2003}
+R.~Norwood and G.~Poole,
+\emph{An improved upper bound for Leo Moser's worm problem},
+Discrete Comput.\ Geom.\ \textbf{29} (2003), no.~3, 409--417.
+
+\bibitem{PanraksaWichiramala2021}
+C.~Panraksa and W.~Wichiramala,
+\emph{Wetzel's sector covers unit arcs},
+Period.\ Math.\ Hungar.\ \textbf{82} (2021), 213--222.
+
+\bibitem{ProofAtlas2026}
+ProofAtlas Project,
+\emph{A mixed-area lower bound for Moser's convex worm problem},
+technical note, September 2026, \url{https://www.proofatlas.ai/papers/moser-worm-mixed-area-lower-bound/Moser_Worm_Mixed_Area_Lower_Bound_2026-09-02.pdf}.
+
+\bibitem{Wetzel1973}
+J.~E.~Wetzel,
+\emph{Sectorial covers for curves of constant length},
+Canad.\ Math.\ Bull.\ \textbf{16} (1973), 367--375.
+
+\end{thebibliography}
+}
+
+\end{document}

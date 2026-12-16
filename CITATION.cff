@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, verification software, or execution logs, please cite it as below."
+title: "A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem"
+type: software
+version: "1.0.0"
+date-released: "2026-12-16"
+license: MIT
+authors:
+  - family-names: Ren
+    given-names: Fashen
+    email: fren483@connect.hkust-gz.edu.cn
+    orcid: "https://orcid.org/0009-0006-4822-8620"
+keywords:
+  - Moser's worm problem
+  - universal convex cover
+  - discrete geometry
+  - mixed area
+  - Minkowski sum
+  - interval arithmetic
+  - computer-assisted proof
+  - MSC 52A38
+  - MSC 52A10
+  - MSC 52A40
+  - MSC 65G20

@@ -1,0 +1,31 @@
+=== REPRODUCIBILITY PROVENANCE ===
+UTC timestamp : 2026-12-16T15:22:10Z
+Host / Kernel : Linux ta 5.4.0-216-generic #236-Ubuntu SMP Fri Apr 11 19:53:21 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+Compiler      : g++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0
+Source SHA256 :
+b76e68fea39b559e159a530cd16fbbccbda11923b656b7d0ea1e345b44dc3a40  seal_02400_exact.cpp
+Env / Tuning  : HO_A0=0.00100 HO_REM=0.00150
+Command       : HO_A0=0.00100 HO_REM=0.00150 ./seal_02400_exact M
+======================================================================
+=========================================================================
+MODE: M | TARGET LOWER BOUND: alpha = M_pm >= 0.240000000000 > 0.2396 > 0.23943903 > 0.239
+=========================================================================
+[CERTIFIED __int128] W_cal24: len <= 999998/1000000, b_poly >= 0.438683098484
+[BOUNDS FROM W_cal24] D_BW = 1.094183937469, X_MAX = 0.594183937469, Y_MAX = 0.480000000000
+
+=== PART 1A: CERTIFYING REGION M1 (1D, [0.220, pi/6]) >= 0.240000000000 ===
+  [REGION M1 Slab 1] gmin=0.240090424925 ded=0.000046006620 => CERTIFIED >= 0.240044418305
+  [REGION M1 Slab 2] gmin=0.240263263811 ded=0.000075670309 => CERTIFIED >= 0.240187593502
+  [REGION M1 Slab 3] gmin=0.240480508960 ded=0.000107923174 => CERTIFIED >= 0.240372585786
+  [REGION M1 Slab 4] gmin=0.240331665336 ded=0.000114344701 => CERTIFIED >= 0.240217320635
+  [REGION M1 Slab 5] gmin=0.240195875600 ded=0.000093065913 => CERTIFIED >= 0.240102809687
+  [REGION M1 Slab 6] gmin=0.240162272014 ded=0.000061969539 => CERTIFIED >= 0.240100302475
+  [REGION M1 Slab 7] gmin=0.240101913064 ded=0.000048935116 => CERTIFIED >= 0.240052977948
+  [REGION M1 Slab 8] gmin=0.240145487683 ded=0.000068199867 => CERTIFIED >= 0.240077287816
+  [REGION M1 Slab 9] gmin=0.240191832147 ded=0.000096442602 => CERTIFIED >= 0.240095389545
+>>> [100% SEALED] REGION M1 (9 rational cap-slabs) >= 0.240044418305!
+
+=== PART 1B: CERTIFYING REGION M0 (3D Joint Mixed Area, [0.170, 0.220]) >= 0.240000000000 ===
+>>> [100% SEALED] REGION M0 (3D Joint Mixed Area, theta in [0.170, 0.220]): 48499 exact 3D leaves (95974 nodes, 1024 roots) >= 0.240000000000 in 3.84s!
+
+[DONE] Mode M certified >= 0.240000000000 in 6.52s!

@@ -1,0 +1,113 @@
+# A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem
+
+[![License: MIT (Code)](https://img.shields.io/badge/Code-MIT-blue.svg)](LICENSE)
+[![License: CC BY 4.0 (Manuscript)](https://img.shields.io/badge/Manuscript-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+[![Verification: 100% Certified](https://img.shields.io/badge/Verification-100%25%20Certified%20(__int128)-brightgreen.svg)](SHA256SUMS)
+
+Self-contained mathematical manuscript, zero-floating-point signed 128-bit integer (`__int128`) verification source, independent 6-suite ASan/UBSan adversarial soundness cross-checker, and verbatim provenance-stamped certification logs establishing the theorem
+
+$$\alpha = M_{\pm} \;\ge\; \frac{240000000000}{1000000000000} \;=\; 0.240000000000$$
+
+for the minimum area of a planar convex universal cover of all unit-length rectifiable curves under the full Euclidean isometry group $E(2) = O(2) \ltimes \mathbb{R}^2$ (allowing translations, rotations, and reflections).
+
+This crosses the $0.24$ barrier for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the theoretical minimum-area ceiling ($\approx 0.23943903$) of Keller's four-worm witness family $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}\}$. The entire exhaustive certification spans **9 1D mixed-area slabs** and **$60{,}745{,}294$ exact `__int128` branch-and-bound leaves ($121{,}750{,}791$ tree nodes)** across all six regions, completing in **$507.42\text{\,s}$ ($8.46\text{\,min}$)** on a 122-core AMD EPYC 9354 server.
+
+---
+
+## Theorem-to-Artifact Verification Map
+
+Every lemma and computational partition in [`paper/main.pdf`](paper/main.pdf) maps 1-to-1 to verified source code and archived logs (`code/seal_02400_exact.cpp` SHA-256 `b76e68fea39b559e159a530cd16fbbccbda11923b656b7d0ea1e345b44dc3a40`):
+
+| Paper Component | $\phi_T$ / Domain | Primary Code (`code/seal_02400_exact.cpp`) | Archived Log | Exact Certified Counts & Runtime |
+| :--- | :--- | :--- | :--- | :--- |
+| **Zero-float `__int128` primitives & trig** (App. A) | Scale $S = 10^{12}$, `-UNDEBUG` | `mul_dn/up`, `iv_*`, `cos_lo/hi_0_2`, `*_point_iv` (L60–142) | [`logs/verify_primitives_fuzz.log`](logs/verify_primitives_fuzz.log) | **PASS** (Suites 1–2, ASan+UBSan, 0 errors) |
+| **Broadworm $W_{\mathrm{cal},24}$** (Sec. 2.2) | 25 vertices, 24 segments | `certify_W_cal24` (L148–188) | [`logs/seal_02400_M.log`](logs/seal_02400_M.log) + Fuzz Suite 3 | **Certified** (`len <= 0.999998`, `b_poly >= 0.438683098484`) |
+| **Region M1** (Prop. 4.3, 9 cap-worms) | Folded $\theta \in [0.220, \pi/6]$ | `certify_region_M1` (L217–298, L654–665) | [`logs/seal_02400_M.log`](logs/seal_02400_M.log) | **Certified** (`>= 0.240044418305` across all 9 slabs, `2.68s`) |
+| **Region M0** (Prop. 4.4, 3D joint octree) | Folded $\theta \in [0.170, 0.220]$ | `certify_region_M0_3D` (L303–646, L668–682) | [`logs/seal_02400_M.log`](logs/seal_02400_M.log) | **Certified** (`48,499` 3D leaves, `95,974` nodes, `3.84s`; Mode M `6.52s`) |
+| **Shoelace & Lemma 5.2 Width-Deficit** | $m \le 5$ / fan / chord / width-deficit | `verify_list_geom_exact`, `build_cand_poly_exact` (L1186–1329) | [`logs/verify_primitives_fuzz.log`](logs/verify_primitives_fuzz.log) | **PASS** (`38,850` adversarial Lemma 5.2 checks $\to$ 0 violations) |
+| **Region L** (Prop. 5.4, Left Sliver) | $[0,\; 0.170000000000]$ | `main` mode `L` (`1,024` roots) | [`logs/seal_02400_L.log`](logs/seal_02400_L.log) | **Certified** (`3,026,390` 9D + `45` HO $\to$ `1,792` 12D, `15.51s`) |
+| **Region R1** (Prop. 5.4, Right-Inner) | $[0.877197551196,\; 0.962197551197]$ | `main` mode `R1` (`1,024` roots) | [`logs/seal_02400_R1.log`](logs/seal_02400_R1.log) | **Certified** (`27,608,045` 9D + `0` HO, `245.75s`) |
+| **Region R2A** (Prop. 5.4, Valley-Core) | $[0.962197551196,\; 1.004697551197]$ | `main` mode `R2A` (`2,048` roots) | [`logs/seal_02400_R2A.log`](logs/seal_02400_R2A.log) | **Certified** (`8,776,227` 9D + `126,554` HO $\to$ `4,646,121` 12D, `101.04s`) |
+| **Region R2B** (Prop. 5.4, Right-Edge) | $[1.004697551196,\; 1.047197551197]$ | `main` mode `R2B` (`2,048` roots) | [`logs/seal_02400_R2B.log`](logs/seal_02400_R2B.log) | **Certified** (`10,719,163` 9D + `140,772` HO $\to$ `5,919,057` 12D, `138.60s`) |
+| **Global Total** | $[0,\; \pi/3] \subseteq [0,\; 1.047197551197]$ | All 5 modes (`M, L, R1, R2A, R2B`) | [`SHA256SUMS`](SHA256SUMS) | **$60{,}745{,}294$ exact leaves ($121{,}750{,}791$ nodes), `507.42s`** |
+
+---
+
+## Repository Layout
+
+```text
+moser-worm-02400-lower-bound/
+├── paper/
+│   ├── main.tex                       # Full self-contained LaTeX manuscript (with Appendices A & B)
+│   └── main.pdf                       # Compiled manuscript PDF (0 errors, 0 warnings, 0 overfull hboxes)
+├── code/
+│   ├── seal_02400_exact.cpp           # Verbatim zero-float __int128 C++17 verifier (2,238 lines, pure <thread>)
+│   └── verify_primitives_fuzz.cpp     # Independent 6-suite adversarial soundness cross-checker (ASan+UBSan)
+├── logs/
+│   ├── seal_02400_M.log               # Provenance-stamped certification log: W_cal24 + Region M1 + Region M0 (6.52s)
+│   ├── seal_02400_L.log               # Provenance-stamped certification log: Region L (15.51s)
+│   ├── seal_02400_R1.log              # Provenance-stamped certification log: Region R1 (245.75s)
+│   ├── seal_02400_R2A.log             # Provenance-stamped certification log: Region R2A (101.04s)
+│   ├── seal_02400_R2B.log             # Provenance-stamped certification log: Region R2B (138.60s)
+│   └── verify_primitives_fuzz.log     # Verbatim ASan/UBSan cross-checker log (6/6 suites PASS)
+├── .github/workflows/verify.yml       # Continuous integration (SHA-256 + ASan/UBSan fuzz + Mode M + smoke)
+├── Makefile                           # One-command build, verify, full provenance-logged run, and PDF build
+├── SHA256SUMS                         # Cryptographic manifest of verified code and all 6 logs
+├── CITATION.cff                       # Machine-readable citation metadata (v1.0.0)
+├── .zenodo.json                       # Zenodo archive metadata
+├── HISTORY.md                         # Development history (0.2396 -> 0.2400) and white-box audit log
+└── LICENSE                            # MIT License (code & logs); manuscript under CC BY 4.0
+```
+
+---
+
+## Quick Reproducibility
+
+The verifier uses only standard C++17 (`<thread>`, `<atomic>`, `<mutex>`, `<cassert>`) with **zero external library or OpenMP dependencies** and compiles with **0 warnings** under both `g++` and `clang++` (`-Wall -Wextra -UNDEBUG`).
+
+```bash
+# 1. Verify SHA-256 checksums of source code and all 6 archived logs
+make sha256
+
+# 2. Run the 6-suite independent adversarial soundness cross-checker under ASan + UBSan (~5 s)
+make verify-fuzz
+
+# 3. Reproduce W_cal24 + Region M1 (9 slabs) + Region M0 (48,499 3D leaves) (~6.5 s on 122 cores, ~20 s on 10 cores)
+make verify-m
+
+# 4. Run fast subtree smoke tests across Regions L, R1, R2A, and R2B (~3 s)
+make verify-smoke
+
+# 5. Re-run the ENTIRE exhaustive proof (M + L + R1 + R2A + R2B) with provenance headers (~8.5 min on 122 cores)
+make verify-all-logged
+
+# 6. Recompile paper/main.pdf from source
+make pdf
+```
+
+---
+
+## Key Architectural Highlights
+
+1. **Zero-Float Trusted Computing Base (`-UNDEBUG`).** All certified arithmetic runs in signed 128-bit fixed-point integers (`__int128_t`, scale $S = 10^{12}$) with runtime overflow guards (`|a|, |b| < 10^{18}` $\implies |ab| < 10^{36} < \frac{1}{170}(2^{127}-1)$), exact negative-product floor/ceil rounding, and alternating Taylor trigonometric enclosures. Floating-point code acts strictly as an untrusted oracle proposing split axes, candidate rings, tilt angles, and Frank–Wolfe weights.
+2. **Exact 3D Joint Mixed-Area Octree (Region M0).** Bridges the transition band $\theta \in [0.170, 0.220]$ where decoupled 1D $L$/$T$ mixed-area bounds dip below $0.2400$, using the joint support function $h_{C'}(u) \ge \max(0, \max_{k=0..4} P_k \cdot u)$ inside an adaptive 128-bin $\phi$-bisection over $1{,}024$ 3D roots ($48{,}499$ exact leaves in `3.84s`).
+3. **Broadworm Width-Deficit Certificate (Lemma 5.2).** Directly couples $W_{\mathrm{cal},24}$'s certified width $b_{\mathrm{poly}} \ge 0.438683098484$ into the 9D multiaffine polynomial lower bound by adding $+\frac{c}{2}(b_{\mathrm{poly}} - (t_2 - b_2)\cdot u)$ whenever pairwise interior-disjoint top and bottom outer triangles exist in $C' \setminus P$. Remarkably, near $\phi_T \approx 0.8825$ in Region R1, the five-worm family $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}, U_\square\}$ without broadworm width-deficit dips to $0.239956 < 0.24$, whereas Lemma 5.2 certifies it in 9D ($\ge 0.24021$) with zero 12D handoffs.
+4. **Exact Binary-Tree Conservation.** Every partition enforces exact full-binary-tree conservation $N_9 = 2(L_9 + H_{12}) - R_9$ and $N_{12} = 2 L_{12} - H_{12}$ before exiting with status 0.
+
+---
+
+## License & Citation
+
+- **Code and certification logs:** [MIT License](LICENSE).
+- **Manuscript (`paper/main.tex`, `paper/main.pdf`):** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+```bibtex
+@misc{Ren2026Moser024,
+  author       = {Ren, Fashen},
+  title        = {A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem},
+  year         = {2026},
+  month        = dec,
+  note         = {Release v1.0.0; self-contained manuscript, zero-float \_\_int128 verifier, and complete certification logs},
+  howpublished = {\url{https://github.com/nut109/moser-worm-02400-lower-bound}}
+}
+```

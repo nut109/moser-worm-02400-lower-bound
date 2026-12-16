@@ -1,0 +1,33 @@
+name: Zero-Float __int128 Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        compiler: ["g++", "clang++"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Verify SHA-256 manifest
+        run: make sha256
+
+      - name: Build zero-float __int128 verifier (-UNDEBUG -Wall -Wextra)
+        run: make build CXX=${{ matrix.compiler }}
+
+      - name: Run independent ASan+UBSan adversarial primitive & Lemma A cross-checker
+        run: make verify-fuzz CXX=${{ matrix.compiler }}
+
+      - name: Certify W_cal24 + Region M1 (9 slabs) + Region M0 (3D octree)
+        run: make verify-m CXX=${{ matrix.compiler }}
+
+      - name: Run 9D subtree smoke tests (L, R1, R2A, R2B)
+        run: make verify-smoke CXX=${{ matrix.compiler }}

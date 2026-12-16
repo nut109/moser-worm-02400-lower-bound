@@ -1,0 +1,58 @@
+=== REPRODUCIBILITY PROVENANCE ===
+UTC timestamp : 2026-12-16T15:48:09Z
+Host / Kernel : Linux ta 5.4.0-216-generic #236-Ubuntu SMP Fri Apr 11 19:53:21 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+Compiler      : g++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0
+Source SHA256 :
+b76e68fea39b559e159a530cd16fbbccbda11923b656b7d0ea1e345b44dc3a40  seal_02400_exact.cpp
+Env / Tuning  : HO_A0=0.00100 HO_REM=0.00150
+Command       : HO_A0=0.00100 HO_REM=0.00150 ./seal_02400_exact R2B
+======================================================================
+=========================================================================
+MODE: R2B | TARGET LOWER BOUND: alpha = M_pm >= 0.240000000000 > 0.2396 > 0.23943903 > 0.239
+=========================================================================
+[CERTIFIED __int128] W_cal24: len <= 999998/1000000, b_poly >= 0.438683098484
+[BOUNDS FROM W_cal24] D_BW = 1.094183937469, X_MAX = 0.594183937469, Y_MAX = 0.480000000000
+
+=== Tiling REGION R2B: Right-Edge   phi_T in [1.004697551196, 1.047197551197] ===
+  [LIVE] 9D_leaves=253952 | ho=0 | 12D_leaves=0 | q=1310 | elapsed=1.5s
+  [LIVE] 9D_leaves=753664 | ho=0 | 12D_leaves=0 | q=1031 | elapsed=3.3s
+  [LIVE] 9D_leaves=1253376 | ho=0 | 12D_leaves=0 | q=814 | elapsed=5.1s
+  [LIVE] 9D_leaves=1753044 | ho=1 | 12D_leaves=44 | q=769 | elapsed=7.2s
+  [LIVE] 9D_leaves=2250668 | ho=69 | 12D_leaves=2189 | q=768 | elapsed=9.5s
+  [LIVE] 9D_leaves=2712781 | ho=1062 | 12D_leaves=40615 | q=768 | elapsed=13.1s
+  [LIVE] 9D_leaves=3062794 | ho=4579 | 12D_leaves=187591 | q=768 | elapsed=17.1s
+  [LIVE] 9D_leaves=3358277 | ho=9438 | 12D_leaves=395747 | q=767 | elapsed=21.4s
+  [LIVE] 9D_leaves=3630888 | ho=14674 | 12D_leaves=621745 | q=768 | elapsed=25.3s
+  [LIVE] 9D_leaves=3916637 | ho=19924 | 12D_leaves=833598 | q=768 | elapsed=29.2s
+  [LIVE] 9D_leaves=4219278 | ho=24622 | 12D_leaves=1033456 | q=768 | elapsed=33.0s
+  [LIVE] 9D_leaves=4534035 | ho=28845 | 12D_leaves=1215991 | q=768 | elapsed=37.0s
+  [LIVE] 9D_leaves=4834831 | ho=33644 | 12D_leaves=1417093 | q=768 | elapsed=41.0s
+  [LIVE] 9D_leaves=5137408 | ho=38271 | 12D_leaves=1613609 | q=768 | elapsed=45.0s
+  [LIVE] 9D_leaves=5455348 | ho=42202 | 12D_leaves=1795814 | q=768 | elapsed=48.8s
+  [LIVE] 9D_leaves=5791664 | ho=45698 | 12D_leaves=1960722 | q=766 | elapsed=52.7s
+  [LIVE] 9D_leaves=6135768 | ho=48597 | 12D_leaves=2115007 | q=768 | elapsed=56.8s
+  [LIVE] 9D_leaves=6459846 | ho=51949 | 12D_leaves=2292789 | q=768 | elapsed=60.4s
+  [LIVE] 9D_leaves=6786378 | ho=55410 | 12D_leaves=2464132 | q=768 | elapsed=64.5s
+  [LIVE] 9D_leaves=6996762 | ho=62614 | 12D_leaves=2755862 | q=768 | elapsed=68.4s
+  [LIVE] 9D_leaves=7341621 | ho=66270 | 12D_leaves=2911726 | q=768 | elapsed=71.7s
+  [LIVE] 9D_leaves=7592001 | ho=72089 | 12D_leaves=3159080 | q=768 | elapsed=75.8s
+  [LIVE] 9D_leaves=7814371 | ho=79159 | 12D_leaves=3438657 | q=766 | elapsed=78.7s
+  [LIVE] 9D_leaves=8149402 | ho=82963 | 12D_leaves=3603247 | q=768 | elapsed=82.7s
+  [LIVE] 9D_leaves=8329000 | ho=90934 | 12D_leaves=3922818 | q=763 | elapsed=86.8s
+  [LIVE] 9D_leaves=8630691 | ho=95938 | 12D_leaves=4121655 | q=672 | elapsed=89.7s
+  [LIVE] 9D_leaves=8942780 | ho=100263 | 12D_leaves=4307351 | q=694 | elapsed=93.8s
+  [LIVE] 9D_leaves=9129680 | ho=108449 | 12D_leaves=4624062 | q=326 | elapsed=97.8s
+  [LIVE] 9D_leaves=9435029 | ho=113384 | 12D_leaves=4815672 | q=681 | elapsed=101.2s
+  [LIVE] 9D_leaves=9614989 | ho=121908 | 12D_leaves=5135683 | q=661 | elapsed=105.3s
+  [LIVE] 9D_leaves=9936059 | ho=126232 | 12D_leaves=5316166 | q=427 | elapsed=108.2s
+  [LIVE] 9D_leaves=10233537 | ho=131613 | 12D_leaves=5519970 | q=365 | elapsed=112.3s
+  [LIVE] 9D_leaves=10430823 | ho=139574 | 12D_leaves=5819969 | q=146 | elapsed=115.9s
+>>> [100% SEALED] REGION R2B: Right-Edge   phi_T in [1.004697551196, 1.047197551197]: 10719163 exact 9D leaves (21717822 nodes, 2048 roots) + 140772 12D handoffs (5919057 12D leaves) in 138.60s!
+
+=========================================================================
+100% EXHAUSTIVE ZERO-FLOAT __int128 PROOF COMPLETED FOR MODE: R2B
+  Regions L/R (9D + Broadworm Width-Deficit): 10719163 exact 9D leaves (21717822 9D nodes)
+                                            + 140772 12D handoffs -> 5919057 exact 12D leaves (11697342 12D nodes)
+  GLOBAL THEOREM CERTIFIED: alpha = M_pm >= 0.240000000000 > 0.2396 > 0.23943903 > 0.239!
+  Total execution time:     138.60s
+=========================================================================
