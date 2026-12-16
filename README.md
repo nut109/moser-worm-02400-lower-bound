@@ -4,13 +4,13 @@
 [![License: CC BY 4.0 (Manuscript)](https://img.shields.io/badge/Manuscript-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Verification: 100% Certified](https://img.shields.io/badge/Verification-100%25%20Certified%20(__int128)-brightgreen.svg)](SHA256SUMS)
 
-Self-contained mathematical manuscript, zero-floating-point signed 128-bit integer (`__int128`) verification source, independent 6-suite ASan/UBSan adversarial soundness cross-checker, and verbatim provenance-stamped certification logs establishing the theorem
+Self-contained mathematical manuscript, zero-floating-point signed 128-bit integer (`__int128`) verification source, a 6-suite ASan/UBSan test harness for the verifier's primitives and certificates, and verbatim provenance-stamped certification logs establishing the theorem
 
 $$\alpha = M_{\pm} \;\ge\; \frac{240000000000}{1000000000000} \;=\; 0.240000000000$$
 
 for the minimum area of a planar convex universal cover of all unit-length rectifiable curves under the full Euclidean isometry group $E(2) = O(2) \ltimes \mathbb{R}^2$ (allowing translations, rotations, and reflections).
 
-This crosses the $0.24$ barrier for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the theoretical minimum-area ceiling ($\approx 0.23943903$) of Keller's four-worm witness family $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}\}$. The entire exhaustive certification spans **9 1D mixed-area slabs** and **$60{,}745{,}294$ exact `__int128` branch-and-bound leaves ($121{,}750{,}791$ tree nodes)** across all six regions, completing in **$507.42\text{\,s}$ ($8.46\text{\,min}$)** on a 122-core AMD EPYC 9354 server.
+This crosses the $0.24$ barrier for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the area ($\approx 0.23943903$) of the best joint placement of Keller's four-worm witness family $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}\}$ that Keller reports (found numerically, arXiv:2609.21968 Fig. 2), which caps what that family alone can certify. The entire exhaustive certification spans **9 1D mixed-area slabs** and **$60{,}745{,}294$ exact `__int128` branch-and-bound leaves ($121{,}750{,}791$ tree nodes)** across all six regions, completing in **$507.42\text{\,s}$ ($8.46\text{\,min}$)** on a 122-core AMD EPYC 9354 server.
 
 ---
 
@@ -42,14 +42,14 @@ moser-worm-02400-lower-bound/
 │   └── main.pdf                       # Compiled manuscript PDF (0 errors, 0 warnings, 0 overfull hboxes)
 ├── code/
 │   ├── seal_02400_exact.cpp           # Verbatim zero-float __int128 C++17 verifier (2,238 lines, pure <thread>)
-│   └── verify_primitives_fuzz.cpp     # Independent 6-suite adversarial soundness cross-checker (ASan+UBSan)
+│   └── verify_primitives_fuzz.cpp     # 6-suite ASan+UBSan test harness (#includes seal_02400_exact.cpp)
 ├── logs/
 │   ├── seal_02400_M.log               # Provenance-stamped certification log: W_cal24 + Region M1 + Region M0 (6.52s)
 │   ├── seal_02400_L.log               # Provenance-stamped certification log: Region L (15.51s)
 │   ├── seal_02400_R1.log              # Provenance-stamped certification log: Region R1 (245.75s)
 │   ├── seal_02400_R2A.log             # Provenance-stamped certification log: Region R2A (101.04s)
 │   ├── seal_02400_R2B.log             # Provenance-stamped certification log: Region R2B (138.60s)
-│   └── verify_primitives_fuzz.log     # Verbatim ASan/UBSan cross-checker log (6/6 suites PASS)
+│   └── verify_primitives_fuzz.log     # Verbatim ASan/UBSan test-harness log (6/6 suites PASS)
 ├── .github/workflows/verify.yml       # Continuous integration (SHA-256 + ASan/UBSan fuzz + Mode M + smoke)
 ├── Makefile                           # One-command build, verify, full provenance-logged run, and PDF build
 ├── SHA256SUMS                         # Cryptographic manifest of verified code and all 6 logs
@@ -69,7 +69,7 @@ The verifier uses only standard C++17 (`<thread>`, `<atomic>`, `<mutex>`, `<cass
 # 1. Verify SHA-256 checksums of source code and all 6 archived logs
 make sha256
 
-# 2. Run the 6-suite independent adversarial soundness cross-checker under ASan + UBSan (~5 s)
+# 2. Run the 6-suite test harness under ASan + UBSan (~5 s)
 make verify-fuzz
 
 # 3. Reproduce W_cal24 + Region M1 (9 slabs) + Region M0 (48,499 3D leaves) (~6.5 s on 122 cores, ~20 s on 10 cores)
