@@ -43,6 +43,7 @@ moser-worm-02400-lower-bound/
 ├── code/
 │   ├── seal_02400_exact.cpp           # Verbatim zero-float __int128 C++17 verifier (2,238 lines, pure <thread>)
 │   └── verify_primitives_fuzz.cpp     # 6-suite ASan+UBSan test harness (#includes seal_02400_exact.cpp)
+├── checks/                            # Independent Python checks of the witness data, Lemma 5.1(i) and Lemma 5.2 (see checks/README.md)
 ├── logs/
 │   ├── seal_02400_M.log               # Provenance-stamped certification log: W_cal24 + Region M1 + Region M0 (6.52s)
 │   ├── seal_02400_L.log               # Provenance-stamped certification log: Region L (15.51s)
