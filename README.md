@@ -5,6 +5,8 @@
 [![Verification: 100% Certified](https://img.shields.io/badge/Verification-100%25%20Certified%20(__int128)-brightgreen.svg)](logs/)
 [![CI](https://github.com/nut109/moser-worm-02400-lower-bound/actions/workflows/verify.yml/badge.svg)](https://github.com/nut109/moser-worm-02400-lower-bound/actions/workflows/verify.yml)
 
+**Authors:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620)), Shibo Zheng (`2023151610075@stu.scu.edu.cn`, ORCID: [0009-0006-4347-0098](https://orcid.org/0009-0006-4347-0098))
+
 Self-contained mathematical manuscript, zero-floating-point signed 128-bit integer (`__int128`) verification source, a 6-suite ASan/UBSan test harness for the verifier's primitives and certificates, independent Python sanity checks (`checks/`), and verbatim provenance-stamped certification logs establishing the theorem
 
 $$M_{+} \;\ge\; \alpha = M_{\pm} \;\ge\; \frac{240000000000}{1000000000000} \;=\; 0.240000000000$$
@@ -111,8 +113,8 @@ python3 checks/check_wdef.py
 - **Manuscript (`paper/main.tex`, `paper/main.pdf`):** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ```bibtex
-@misc{Ren2026Moser024,
-  author       = {Ren, Fashen},
+@misc{RenZheng2026Moser024,
+  author       = {Ren, Fashen and Zheng, Shibo},
   title        = {A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem},
   year         = {2026},
   month        = dec,

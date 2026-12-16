@@ -11,6 +11,7 @@
 - Added **Corollary 1.2** ($M_+ \ge M_\pm \ge 0.240000000000$ for orientation-preserving $SE(2)$ convex universal covers) to `paper/main.tex` and `README.md`.
 - Updated `README.md` badges (linking `Verification: 100% Certified` to `logs/` and adding the GitHub Actions CI badge) and added an explicit provenance note documenting the archived server log headers vs `make verify-all-logged`.
 - Recompiled `paper/main.pdf` (0 errors, 0 warnings, 0 overfull hboxes) with `SHA256SUMS` completely unchanged (8/8 OK).
+- Added coauthor **Shibo Zheng** (`2023151610075@stu.scu.edu.cn`, ORCID `0009-0006-4347-0098`) across `paper/main.tex` (`\author` and `pdfauthor`), `CITATION.cff`, `.zenodo.json`, and `README.md` (already present in `LICENSE`), and rebuilt `paper/main.pdf`.
 
 ## `v1.0.0` (2026-12-16) — Complete Exhaustive Certification of $\alpha = M_{\pm} \ge 0.240000000000$
 

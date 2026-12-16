@@ -11,7 +11,7 @@
 \usepackage[hidelinks]{hyperref}
 \hypersetup{
   pdftitle={A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem},
-  pdfauthor={Fashen Ren},
+  pdfauthor={Fashen Ren, Shibo Zheng},
   pdfsubject={MSC 2020: 52A38 (Primary); 52A10, 52A40, 65G20 (Secondary)},
   pdfkeywords={Moser's worm problem, universal convex cover, discrete geometry, mixed area, Minkowski sum, interval arithmetic, computer-assisted proof}
 }
@@ -51,7 +51,7 @@
 \newcommand{\astar}{\alpha_\star}
 
 \title{\textbf{A Zero-Float Computer-Assisted Lower Bound of $0.24$\\for Moser's Convex Worm Problem}}
-\author{Fashen Ren\thanks{Email: \texttt{fren483@connect.hkust-gz.edu.cn}. ORCID: \href{https://orcid.org/0009-0006-4822-8620}{\texttt{0009-0006-4822-8620}}.}}
+\author{Fashen Ren\thanks{Email: \texttt{fren483@connect.hkust-gz.edu.cn}. ORCID: \href{https://orcid.org/0009-0006-4822-8620}{\texttt{0009-0006-4822-8620}}.} \and Shibo Zheng\thanks{Email: \texttt{2023151610075@stu.scu.edu.cn}. ORCID: \href{https://orcid.org/0009-0006-4347-0098}{\texttt{0009-0006-4347-0098}}.}}
 \date{December 17, 2026}
 
 \begin{document}
@@ -507,6 +507,7 @@ All verified quantities in \texttt{code/seal\_02400\_exact.cpp} are represented 
   \item \emph{Closed-overlap contraction, splitting, and work-stealing conservation.} Every domain contraction tail certifies $[\mathrm{tc}, \mathrm{hi}]$ or $[\mathrm{lo}, \mathrm{tc}]$ and shrinks the remaining box to $[\mathrm{lo}, \mathrm{tc}]$ or $[\mathrm{tc}, \mathrm{hi}]$ (closed overlap at $\mathrm{tc}$, zero gap). Every $3$D/$9$D/$12$D binary split asserts $\mathrm{lo} < \mathrm{mid} < \mathrm{hi}$ and overlaps at $\mathrm{mid}$. The \texttt{std::thread} work-stealing queue (lines~2118--2214) synchronizes \texttt{work\_q} and \texttt{active\_workers} under a single mutex and enforces exact full-binary-tree node conservation $N_9 = 2(L_9 + H_{12}) - R_9$ and $N_{12} = 2L_{12} - H_{12}$ before exit.
 \end{enumerate}
 
+\clearpage
 \section{Lemma-to-Code Audit Map and SHA-256 Manifest}\label{app:audit}
 
 Table~\ref{tab:audit-map} links every analytical step of this paper to its exact implementation in \texttt{code/seal\_02400\_exact.cpp} and to its test in \texttt{code/verify\_primitives\_fuzz.cpp}, which \texttt{\#include}s the verifier itself.

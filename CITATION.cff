@@ -5,11 +5,17 @@ type: software
 version: "1.0.1"
 date-released: "2026-12-17"
 license: MIT
+repository-code: "https://github.com/nut109/moser-worm-02400-lower-bound"
+url: "https://github.com/nut109/moser-worm-02400-lower-bound"
 authors:
   - family-names: Ren
     given-names: Fashen
     email: fren483@connect.hkust-gz.edu.cn
     orcid: "https://orcid.org/0009-0006-4822-8620"
+  - family-names: Zheng
+    given-names: Shibo
+    email: 2023151610075@stu.scu.edu.cn
+    orcid: "https://orcid.org/0009-0006-4347-0098"
 keywords:
   - Moser's worm problem
   - universal convex cover
