@@ -1,5 +1,17 @@
 # Development & Verification History
 
+## `v1.0.1` (2026-12-17) — Independent Second-Machine Reproduction, Review Refinements & `M_+` Corollary
+
+### Independent Audit & Second-Machine Reproduction (PR #1, by `87Bond`)
+- **Full cross-architecture reproduction:** `code/seal_02400_exact.cpp` was audited in full, compiled with 0 warnings under both Apple clang 21 and GCC 16.2 on Apple M4 (10 cores, macOS), and re-run across all five certification modes (`M`, `L`, `R2A`, `R2B`, `R1`) — **all 5 modes sealed with exit 0, exact tree-conservation assertions, and zero soundness errors** (Mode M identical to the archived server log; sliver leaf counts within ~0.1–0.3% as expected from untrusted floating-point heuristic differences across ARM64 vs x86_64).
+- **Manuscript & credit refinements:** Credited **Lech Mazur** (`Mazur2026`, Sept 2026 preprint proving $M_\pm, M_+ > 0.23743658$) in the bibliography, Introduction, and Section 4; corrected the KPS (2013) witness summary; clarified that `0.23943903` is Keller's best numerically found four-worm placement (arXiv:2609.21968, Fig. 2); accurately re-labeled `code/verify_primitives_fuzz.cpp` as a test harness (since it `#include`s the verifier); and scoped Introduction item (1) around $H^*$ with an explicit cross-reference to Remark 5.5.
+- **Zero-shared-code Python checks (`checks/`):** Added `checks/check_witnesses.py` (50-digit `mpmath` audit of $W_{\mathrm{cal},24}$ and all 20 cap-worms), `checks/check_shoelace5.py` (`sympy` symbolic proof of Lemma 5.1(i) + 24-ordering orbit cover + $m=5$ vs $m=6$ ratio search), and `checks/check_wdef.py` (574 random convex polygons confirming sharpness of Lemma 5.2 to $-7.12 \times 10^{-13}$).
+
+### Follow-Up Polish (Zero Changes to SHA-Pinned `code/` or `logs/`)
+- Added **Corollary 1.2** ($M_+ \ge M_\pm \ge 0.240000000000$ for orientation-preserving $SE(2)$ convex universal covers) to `paper/main.tex` and `README.md`.
+- Updated `README.md` badges (linking `Verification: 100% Certified` to `logs/` and adding the GitHub Actions CI badge) and added an explicit provenance note documenting the archived server log headers vs `make verify-all-logged`.
+- Recompiled `paper/main.pdf` (0 errors, 0 warnings, 0 overfull hboxes) with `SHA256SUMS` completely unchanged (8/8 OK).
+
 ## `v1.0.0` (2026-12-16) — Complete Exhaustive Certification of $\alpha = M_{\pm} \ge 0.240000000000$
 
 ### Final Certification Summary (122-Core AMD EPYC 9354, `g++ 9.4.0`, `-O3 -UNDEBUG`)

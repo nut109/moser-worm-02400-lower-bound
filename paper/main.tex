@@ -52,7 +52,7 @@
 
 \title{\textbf{A Zero-Float Computer-Assisted Lower Bound of $0.24$\\for Moser's Convex Worm Problem}}
 \author{Fashen Ren\thanks{Email: \texttt{fren483@connect.hkust-gz.edu.cn}. ORCID: \href{https://orcid.org/0009-0006-4822-8620}{\texttt{0009-0006-4822-8620}}.}}
-\date{December 16, 2026}
+\date{December 17, 2026}
 
 \begin{document}
 \maketitle
@@ -60,9 +60,9 @@
 \begin{abstract}
 We present a self-contained analytical and zero-floating-point computer-assisted framework establishing a lower bound of
 \[
-  \alpha = M_{\pm} \;\ge\; 0.240000000000
+  M_{+} \;\ge\; \alpha = M_{\pm} \;\ge\; 0.240000000000
 \]
-for the minimum area of a planar convex universal cover for all unit-length rectifiable arcs under the full Euclidean isometry group $E(2) = O(2) \ltimes \R^2$ (allowing translations, rotations, and reflections). This crosses the $0.24$ threshold for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the area ($\approx 0.23943903$) of the best numerical placement of Keller's four-worm witness family $\{L, T, \UK, \CK\}$. Our proof uses an explicit finite witness family $\W_{26}$ of $26$ unit-length polygonal arcs---consisting of $L, T, \UK, \CK$, a right-angle square stapler worm $\Usq$ with $D_4$-symmetric convex hull, an explicit $24$-segment rational broadworm $\Wcal$ certified to have minimum width $\bpoly \ge 0.438683098484$, and $20$ rational-parameter achiral arch cap-worms---and combines three geometric mechanisms inside a single overflow-asserted signed $128$-bit integer (\texttt{\_\_int128}) verifier (\texttt{code/seal\_02400\_exact.cpp}):
+for the minimum area of a planar convex universal cover for all unit-length rectifiable arcs under the full Euclidean isometry group $E(2) = O(2) \ltimes \R^2$ (allowing translations, rotations, and reflections), and hence also under the orientation-preserving subgroup $SE(2) = SO(2) \ltimes \R^2$. This crosses the $0.24$ threshold for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the area ($\approx 0.23943903$) of the best numerical placement of Keller's four-worm witness family $\{L, T, \UK, \CK\}$. Our proof uses an explicit finite witness family $\W_{26}$ of $26$ unit-length polygonal arcs---consisting of $L, T, \UK, \CK$, a right-angle square stapler worm $\Usq$ with $D_4$-symmetric convex hull, an explicit $24$-segment rational broadworm $\Wcal$ certified to have minimum width $\bpoly \ge 0.438683098484$, and $20$ rational-parameter achiral arch cap-worms---and combines three geometric mechanisms inside a single overflow-asserted signed $128$-bit integer (\texttt{\_\_int128}) verifier (\texttt{code/seal\_02400\_exact.cpp}):
 \begin{enumerate}[label=(\Alph*), leftmargin=2.0em, itemsep=1pt, topsep=2pt]
   \item \emph{Middle regime via $1$D slabs and $3$D joint mixed-area octree.} On the folded middle $67.5\%$ of the triangle orientation domain ($\phi_T \in [0.170, 0.877197551196]$), nine rational arch cap-worms certify $\theta \in [0.220, \pi/6]$ to $\ge 0.240044418305$ via $1$D Minkowski mixed-area grids, while $11$ dedicated arch cap-worms certify the transition band $\theta \in [0.170, 0.220]$ via an exhaustive $3$D joint mixed-area octree over $(\theta, t_{T,x}, t_{T,y})$ ($48{,}499$ exact $3$D leaves, sealed in $3.84\text{\,s}$).
   \item \emph{Broadworm Width-Deficit Certificate (Lemma~\ref{lem:wdef}).} In the $9$D branch-and-bound search on the narrow slivers $\phi_T \in [0, 0.170] \cup [0.877197551196, \pi/3]$, whenever a certified polygon $P = \conv(\Pcal)$ has supporting top and bottom caps along a unit direction $u$ with width $w_P(u) < \bpoly$, forcing $C' \supseteq P$ to accommodate $\Wcal$ adds an exact multiaffine linear area surplus $+\lfloor c_{\mathrm{lo}}/2\rfloor(\bpoly - (P_{t_2} - P_{b_2})\cdot u)$ derived from pairwise interior-disjoint outer triangles.
@@ -98,8 +98,12 @@ Let $C \subset \R^2$ be any compact convex set. If for every polygonal arc $W$ i
 Since any planar convex universal cover of finite area contains an isometric copy of the positive-width broadworm $\Wcal$ and is therefore bounded (with its closure being a compact convex universal cover of equal Lebesgue area), the optimal convex universal cover area satisfies $\alpha = M_{\pm} \ge 0.240000000000$.
 \end{theorem}
 
+\begin{corollary}[Orientation-preserving universal covers]\label{cor:Mplus}
+Let $M_{+}$ denote the infimum area of a planar convex universal cover for all unit-length rectifiable arcs under the orientation-preserving rigid motion group $SE(2) = SO(2) \ltimes \R^2$ (translations and rotations only). Since every $SE(2)$-cover is also an $E(2)$-cover, Theorem~\ref{thm:main} immediately yields $M_{+} \ge M_{\pm} \ge 0.240000000000$.
+\end{corollary}
+
 \begin{remark}[Complete machine certification and reproducibility]\label{rem:status}
-Theorem~\ref{thm:main} reduces seamlessly to six regions of the symmetry-reduced triangle angle $\phi_T \in [0, \pi/3]$: Regions~M1 and~M0 (comprising the middle regime~M) plus the four sliver partitions L, R1, R2A, and R2B, all certified by the single verbatim zero-float \texttt{\_\_int128} verifier \texttt{code/seal\_02400\_exact.cpp} (pure C++17 \texttt{<thread>}, zero external libraries). All five provenance-stamped certification logs (\texttt{logs/seal\_02400\_\{M,L,R1,R2A,R2B\}.log}, totaling $507.42\text{\,s}$ on a $122$-core AMD EPYC~9354 server) and the $6$-suite ASan/UBSan adversarial soundness cross-check (\texttt{logs/verify\_primitives\_fuzz.log}) are archived with SHA-256 checksums in \texttt{SHA256SUMS}.
+Theorem~\ref{thm:main} reduces seamlessly to six regions of the symmetry-reduced triangle angle $\phi_T \in [0, \pi/3]$: Regions~M1 and~M0 (comprising the middle regime~M) plus the four sliver partitions L, R1, R2A, and R2B, all certified by the single verbatim zero-float \texttt{\_\_int128} verifier \texttt{code/seal\_02400\_exact.cpp} (pure C++17 \texttt{<thread>}, zero external libraries). All five provenance-stamped certification logs (\texttt{logs/seal\_02400\_\{M,L,R1,R2A,R2B\}.log}, totaling $507.42\text{\,s}$ on a $122$-core AMD EPYC~9354 server) and the $6$-suite ASan/UBSan test harness (\texttt{logs/verify\_primitives\_fuzz.log}) are archived with SHA-256 checksums in \texttt{SHA256SUMS}, supplemented by independent zero-shared-code Python checks in \texttt{checks/}.
 \end{remark}
 
 \paragraph{Organization of the paper.}

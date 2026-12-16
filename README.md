@@ -2,13 +2,14 @@
 
 [![License: MIT (Code)](https://img.shields.io/badge/Code-MIT-blue.svg)](LICENSE)
 [![License: CC BY 4.0 (Manuscript)](https://img.shields.io/badge/Manuscript-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
-[![Verification: 100% Certified](https://img.shields.io/badge/Verification-100%25%20Certified%20(__int128)-brightgreen.svg)](SHA256SUMS)
+[![Verification: 100% Certified](https://img.shields.io/badge/Verification-100%25%20Certified%20(__int128)-brightgreen.svg)](logs/)
+[![CI](https://github.com/nut109/moser-worm-02400-lower-bound/actions/workflows/verify.yml/badge.svg)](https://github.com/nut109/moser-worm-02400-lower-bound/actions/workflows/verify.yml)
 
-Self-contained mathematical manuscript, zero-floating-point signed 128-bit integer (`__int128`) verification source, a 6-suite ASan/UBSan test harness for the verifier's primitives and certificates, and verbatim provenance-stamped certification logs establishing the theorem
+Self-contained mathematical manuscript, zero-floating-point signed 128-bit integer (`__int128`) verification source, a 6-suite ASan/UBSan test harness for the verifier's primitives and certificates, independent Python sanity checks (`checks/`), and verbatim provenance-stamped certification logs establishing the theorem
 
-$$\alpha = M_{\pm} \;\ge\; \frac{240000000000}{1000000000000} \;=\; 0.240000000000$$
+$$M_{+} \;\ge\; \alpha = M_{\pm} \;\ge\; \frac{240000000000}{1000000000000} \;=\; 0.240000000000$$
 
-for the minimum area of a planar convex universal cover of all unit-length rectifiable curves under the full Euclidean isometry group $E(2) = O(2) \ltimes \mathbb{R}^2$ (allowing translations, rotations, and reflections).
+for the minimum area of a planar convex universal cover of all unit-length rectifiable curves under the full Euclidean isometry group $E(2) = O(2) \ltimes \mathbb{R}^2$ (allowing translations, rotations, and reflections), and immediately under the orientation-preserving subgroup $SE(2) = SO(2) \ltimes \mathbb{R}^2$ as well (Corollary 1.2).
 
 This crosses the $0.24$ barrier for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the area ($\approx 0.23943903$) of the best joint placement of Keller's four-worm witness family $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}\}$ that Keller reports (found numerically, arXiv:2609.21968 Fig. 2), which caps what that family alone can certify. The entire exhaustive certification spans **9 1D mixed-area slabs** and **$60{,}745{,}294$ exact `__int128` branch-and-bound leaves ($121{,}750{,}791$ tree nodes)** across all six regions, completing in **$507.42\text{\,s}$ ($8.46\text{\,min}$)** on a 122-core AMD EPYC 9354 server.
 
@@ -54,7 +55,7 @@ moser-worm-02400-lower-bound/
 ├── .github/workflows/verify.yml       # Continuous integration (SHA-256 + ASan/UBSan fuzz + Mode M + smoke)
 ├── Makefile                           # One-command build, verify, full provenance-logged run, and PDF build
 ├── SHA256SUMS                         # Cryptographic manifest of verified code and all 6 logs
-├── CITATION.cff                       # Machine-readable citation metadata (v1.0.0)
+├── CITATION.cff                       # Machine-readable citation metadata (v1.0.1)
 ├── .zenodo.json                       # Zenodo archive metadata
 ├── HISTORY.md                         # Development history (0.2396 -> 0.2400) and white-box audit log
 └── LICENSE                            # MIT License (code & logs); manuscript under CC BY 4.0
@@ -84,7 +85,14 @@ make verify-all-logged
 
 # 6. Recompile paper/main.pdf from source
 make pdf
+
+# 7. Run independent Python sanity checks of witness data, Lemma 5.1(i), and Lemma 5.2 (optional; requires numpy, scipy, sympy, mpmath)
+python3 checks/check_witnesses.py
+python3 checks/check_shoelace5.py
+python3 checks/check_wdef.py
 ```
+
+> **Note on archived log headers:** The five archived certification logs `logs/seal_02400_{M,L,R1,R2A,R2B}.log` were executed directly in the server's flat working directory on the 122-core AMD EPYC 9354 machine (binary compiled from the exact same SHA-256 `b76e68fe...4dc3a40` with `g++ 9.4.0 -std=c++17 -O3 -pthread -UNDEBUG -Wall -Wextra`), so their headers list `seal_02400_exact.cpp` without a separate `Flags` line. Running `make verify-all-logged` locally reproduces all five partitions into `logs_repro/` with the repository-relative path `code/seal_02400_exact.cpp` and explicit compiler flags. All five modes were also independently rebuilt and sealed from scratch on a second architecture (Apple M4, macOS, Apple clang 21 & GCC 16.2; see `HISTORY.md`).
 
 ---
 
@@ -108,7 +116,7 @@ make pdf
   title        = {A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem},
   year         = {2026},
   month        = dec,
-  note         = {Release v1.0.0; self-contained manuscript, zero-float \_\_int128 verifier, and complete certification logs},
+  note         = {Release v1.0.1; self-contained manuscript, zero-float \_\_int128 verifier, independent Python checks, and complete certification logs},
   howpublished = {\url{https://github.com/nut109/moser-worm-02400-lower-bound}}
 }
 ```

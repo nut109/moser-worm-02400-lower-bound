@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this manuscript, verification software, or execution logs, please cite it as below."
 title: "A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem"
 type: software
-version: "1.0.0"
-date-released: "2026-12-16"
+version: "1.0.1"
+date-released: "2026-12-17"
 license: MIT
 authors:
   - family-names: Ren
