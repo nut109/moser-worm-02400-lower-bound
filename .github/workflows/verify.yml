@@ -20,13 +20,18 @@ jobs:
       - name: Verify SHA-256 manifest
         run: make sha256
 
-      - name: Build zero-float __int128 verifier (-UNDEBUG -Wall -Wextra)
-        run: make build CXX=${{ matrix.compiler }}
+      - name: Build zero-float __int128 prover and standalone certificate verifier (-UNDEBUG -Wall -Wextra -Werror)
+        run: |
+          make build CXX=${{ matrix.compiler }}
+          make build-cert CXX=${{ matrix.compiler }}
 
-      - name: Run ASan+UBSan primitive & Lemma A test harness
+      - name: Run ASan+UBSan primitive & Lemma 5.2 test harness
         run: make verify-fuzz CXX=${{ matrix.compiler }}
 
-      - name: Certify W_cal24 + Region M1 (9 slabs) + Region M0 (3D octree)
+      - name: Independent zero-float verification of W_cal24 + Region M1 + static Region M0 cert (+ tamper test)
+        run: make verify-cert-m CXX=${{ matrix.compiler }}
+
+      - name: Certify W_cal24 + Region M1 + Region M0 via online prover
         run: make verify-m CXX=${{ matrix.compiler }}
 
       - name: Run 9D subtree smoke tests (L, R1, R2A, R2B)

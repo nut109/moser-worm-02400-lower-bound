@@ -1,0 +1,13 @@
+=== INDEPENDENT ZERO-FLOAT CERTIFICATE VERIFICATION PROVENANCE ===
+UTC timestamp : 2026-12-16T21:48:30Z
+Host / Kernel : Linux ta 5.4.0-216-generic #236-Ubuntu SMP Fri Apr 11 19:53:21 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+Compiler      : g++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0
+Flags         : -std=c++17 -O3 -pthread -UNDEBUG -Wall -Wextra -Werror
+Verifier SHA  : 9dd8db18ff811d26cdf6a986cf00b16f4ce5361a6d19328e0fdceaecfda20bb0  verify_cert.cpp
+Cert .gz SHA  : ec246f8e19706f20c3dd02dbd53f4ed2047829a4a001f93a8fdee2ef9896b7e9  cert_M0.bin.gz
+Cert .gz Size : 23217 bytes (uncompressed: 214135 bytes)
+Command       : gzip -dc cert_M0.bin.gz | ./verify_cert M0 -
+======================================================================
+[VERIFIED __int128] W_cal24: len <= 999998/1000000, b_poly >= 0.438683098484
+[VERIFIED STATIC CERT] REGION M0: 48499 leaves (95974 nodes, 1024 roots) >= 0.240000000000
+[PASS] Independent zero-float verification of M0 succeeded in 1.185s

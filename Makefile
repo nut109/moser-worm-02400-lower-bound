@@ -9,14 +9,31 @@ HO_REM_R1 ?= 0.00020
 
 BIN_MAIN := build/seal_02400_exact
 BIN_FUZZ := build/verify_primitives_fuzz
+BIN_EMIT := build/emit_cert
+BIN_VCERT := build/verify_cert
 
-.PHONY: all build verify-fuzz verify-m verify-smoke verify-all verify-all-logged sha256 pdf clean
+.PHONY: all build build-cert verify-fuzz verify-m verify-cert-m verify-smoke verify-all verify-all-logged sha256 pdf clean
 
-all: sha256 build verify-fuzz verify-m
+all: sha256 build build-cert verify-fuzz verify-m verify-cert-m
 
 build:
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) code/seal_02400_exact.cpp -o $(BIN_MAIN)
+
+# Build the two-layer prover (emit_cert) and zero-float standalone verifier (verify_cert)
+build-cert:
+	@mkdir -p build
+	@if grep -nE '(\bdouble\b|\bfloat\b|<cmath>|math\.h)' code/verify_cert.cpp | grep -vE '^[0-9]+:[[:space:]]*//' | grep -v 'zero-float'; then \
+		echo "ERROR: Floating-point token detected in code/verify_cert.cpp!" >&2; exit 1; \
+	fi
+	$(CXX) $(CXXFLAGS) -Werror code/verify_cert.cpp -o $(BIN_VCERT)
+	$(CXX) $(CXXFLAGS) -Werror code/emit_cert.cpp -o $(BIN_EMIT)
+
+# Independent zero-float verification of W_cal24 + M1 (9 slabs) + static M0 certificate (+ tamper rejection check)
+verify-cert-m: build-cert
+	./$(BIN_VCERT) M1
+	gzip -dc certs/cert_M0.bin.gz | ./$(BIN_VCERT) M0 -
+	@python3 -c 'import gzip, subprocess, tempfile, os; d = bytearray(gzip.open("certs/cert_M0.bin.gz","rb").read()); d[len(d)//2] ^= 1; f = tempfile.NamedTemporaryFile(delete=False); f.write(d); f.close(); r = subprocess.run(["./$(BIN_VCERT)", "M0", f.name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.unlink(f.name); assert r.returncode != 0, "Tampered cert was not rejected!"; print("[PASS] Tampered M0 certificate correctly rejected (exit", r.returncode, ")")'
 
 # ASan/UBSan test harness for primitives & Lemma A (~5 s)
 verify-fuzz:

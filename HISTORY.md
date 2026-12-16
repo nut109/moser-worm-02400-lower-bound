@@ -1,5 +1,16 @@
 # Development & Verification History
 
+## `v1.1.0` (2026-12-17) — Two-Layer Static Certificate Architecture, Standalone Zero-Float Verifier & Formal Definition Tightening
+
+- **Two-layer verification split (`code/emit_cert.cpp` + `code/verify_cert.cpp`):**
+  - Added Layer-2 standalone verifier `code/verify_cert.cpp` (SHA-256 `9dd8db18ff811d26cdf6a986cf00b16f4ce5361a6d19328e0fdceaecfda20bb0`): pure ISO C++17 (`-Wall -Wextra -Werror -UNDEBUG`), containing **zero `double`/`float` types, zero `<cmath>` calls, zero convex-hull/Frank–Wolfe heuristics, and zero external dependencies** (enforced in `Makefile` and GitHub Actions CI).
+  - Added Layer-1 prover/emitter `code/emit_cert.cpp` (SHA-256 `9851d754cc743d455f07e67ac6eb3e1619cd3fde3bcfde3ba033d36912798400`) serializing compact, parent-before-child topologically ordered binary proof certificates (`MW24CERT` v1).
+  - Generated and compressed all five static binary certificates on the 122-core AMD EPYC 9354 server (`969 MB` total `.bin.gz`: `cert_M0.bin.gz` 23 KB, `cert_L.bin.gz` 40 MB, `cert_R1.bin.gz` 463 MB, `cert_R2A.bin.gz` 211 MB, `cert_R2B.bin.gz` 255 MB; all five published on Release `v1.1.0` with full hashes in `CERT_SHA256SUMS`, and `certs/cert_M0.bin.gz` tracked in-repo).
+  - Independently replayed **100% of all six regions** from gzip streams (`gzip -dc cert_*.bin.gz | ./verify_cert * -`) in **`255.40s` (`4.26 min`)** (`M1` 3.56s, `M0` 1.19s, `L` 7.38s, `R1` 128.56s, `R2A` 50.47s, `R2B` 64.25s), confirming bit-for-bit identical leaf and node counts (`60,745,294` leaves, `121,750,791` nodes + 9 slabs), zero missing/orphan/duplicate chunks, and instant rejection under single-byte tamper tests.
+- **Unconditional definitions & continuous-to-finite rigor in `paper/main.tex`:**
+  - Formalized $\mathcal{A}_1$, $\lambda_2$, $M_\pm$, and $M_+$ with explicit set-theoretic quantifiers in the Abstract, Introduction, and Theorem 1.1 (no compactness, closedness, boundedness, or symmetry assumed; arbitrary convex covers reduced to compact closures via Lemma 3.2 and $\lambda_2(\partial C)=0$).
+  - Added explicit continuous-to-finite monotonicity/inclusion proofs for Region M0 (Proposition 4.4) and box-uniform geometric soundness for Regions L/R (Section 5), plus Table 5 and full SHA-256 manifest in Appendix B (14-page `paper/main.pdf`, 0 warnings / 0 overfulls).
+
 ## `v1.0.2` (2026-12-17) — Coauthor Metadata, Manuscript Polish & TikZ Geometric Figures
 
 - **Coauthor attribution:** Added coauthor **Shibo Zheng** (`2023151610075@stu.scu.edu.cn`, ORCID `0009-0006-4347-0098`) across `paper/main.tex` (`\author` and `pdfauthor`), `CITATION.cff`, `.zenodo.json`, and `README.md` (already present in `LICENSE`).

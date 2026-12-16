@@ -60,16 +60,16 @@
 \maketitle
 
 \begin{abstract}
-We prove that every planar convex universal cover for all unit-length rectifiable arcs under the full Euclidean isometry group $E(2) = \R^2 \rtimes O(2)$ (allowing translations, rotations, and reflections), and hence also under the orientation-preserving rigid motion group $SE(2) = \R^2 \rtimes SO(2)$, has area at least
+We prove unconditionally for Moser's convex worm problem that for every convex subset $C \subset \R^2$ (with no compactness, closedness, boundedness, or symmetry assumed; non-convex measurable covers are not treated) such that every unit-length rectifiable arc $\Gamma \in \mathcal{A}_1$ admits a full Euclidean isometry $g \in E(2) = \R^2 \rtimes O(2)$ (allowing translations, rotations, and reflections) with $g(\Gamma) \subseteq C$, the $2$-dimensional Lebesgue area satisfies
 \[
-  M_{+} \;\ge\; \alpha = M_{\pm} \;\ge\; 0.240000000000.
+  M_{+} \;\ge\; \alpha = M_{\pm} \;\ge\; 0.240000000000,
 \]
-This crosses the $0.24$ threshold for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 lower bound ($\alpha \ge 0.239$, arXiv:2609.21968) and the area ($\approx 0.23943903$) of Keller's best numerical placement of his four-worm witness family $\{L, T, \UK, \CK\}$.
+where $M_{\pm}$ and $M_{+}$ denote the infimal convex universal cover areas under $E(2)$ and under the orientation-preserving subgroup $SE(2) = \R^2 \rtimes SO(2)$, respectively. This crosses the $0.24$ threshold, strictly surpassing both Ethan Keller's September 2026 lower bound ($\alpha \ge 0.239$, arXiv:2609.21968) and the area ($\approx 0.23943903$) of Keller's best numerical placement of his four-worm witness family $\{L, T, \UK, \CK\}$.
 
-Our proof uses an explicit finite family $\W_{26}$ of $26$ unit-length polygonal arcs---the four core worms $L, T, \UK, \CK$, a right-angle square stapler worm $\Usq$ with $D_4$-symmetric hull, a $24$-segment rational broadworm $\Wcal$ certified to have minimum width $\bpoly \ge 0.438683098484$, and $20$ rational-parameter achiral arch cap-worms---together with three analytical mechanisms verified entirely in overflow-asserted signed $128$-bit fixed-point integer arithmetic (\texttt{\_\_int128}, zero floating point in the trusted computing base):
-(i)~$1$D Minkowski mixed-area grids paired with an exhaustive $3$D joint mixed-area octree sealing the folded middle $67.5\%$ of the triangle orientation domain;
+Our proof uses an explicit finite family $\W_{26} \subset \mathcal{A}_1$ of $26$ unit-length polygonal arcs---the four core worms $L, T, \UK, \CK$, a right-angle square stapler worm $\Usq$ with $D_4$-symmetric hull, a $24$-segment rational broadworm $\Wcal$ certified to have minimum width $\bpoly \ge 0.438683098484$, and $20$ rational-parameter achiral arch cap-worms---together with a self-contained analytical reduction from the infinite-dimensional space of convex covers and unit arcs to finitely many compact parameter boxes, backed by three exact geometric mechanisms:
+(i)~$1$D Minkowski mixed-area grids (with explicit global Lipschitz bounds) paired with an exhaustive $3$D joint mixed-area octree sealing the folded middle $67.5\%$ of the triangle orientation domain;
 (ii)~a \emph{Broadworm Width-Deficit Certificate} adding an exact multiaffine area surplus $\frac{c}{2}(\bpoly - w_P(u))$ derived from pairwise interior-disjoint outer triangles whenever a supporting polygon $P$ has width $w_P(u) < \bpoly$; and
-(iii)~coupled $9$D $\to$ Lazy-$12$D multiaffine shoelace certification activating $\Usq$ inside Keller's four-worm valley. The complete verification spans $9$ $1$D slabs and $60{,}745{,}294$ exact branch-and-bound leaves, finishing in $8.46\text{\,min}$ on a $122$-core server.
+(iii)~coupled $9$D $\to$ Lazy-$12$D multiaffine shoelace certification activating $\Usq$ inside Keller's four-worm valley. Verification is split cleanly into two layers: a prover emitting compact static binary certificates and a standalone zero-float signed $128$-bit integer (\texttt{\_\_int128}) verifier---containing no floating-point types, no \texttt{<cmath>}, and no search heuristics---that independently replays the entire proof.
 
 \medskip\noindent
 \textbf{2020 Mathematics Subject Classification.} 52A38 (Primary); 52A10, 52A40, 65G20 (Secondary).
@@ -80,7 +80,15 @@ Our proof uses an explicit finite family $\W_{26}$ of $26$ unit-length polygonal
 
 \section{Introduction and Main Result}\label{sec:intro}
 
-In 1966, Leo Moser~\cite{Moser1966} posed the \emph{worm problem}: determine the infimum area of a planar region capable of containing a congruent copy of every rectifiable curve (``worm'') of length~$1$. For the central convex variant---where the universal cover $C \subset \R^2$ is required to be convex---denote the optimal area by $\alpha = M_{\pm}$ when motions range over the full Euclidean isometry group $E(2) = \R^2 \rtimes O(2)$ (translations, rotations, and reflections), and by $M_{+}$ when motions are restricted to the orientation-preserving subgroup $SE(2) = \R^2 \rtimes SO(2)$ (translations and rotations only).
+In 1966, Leo Moser~\cite{Moser1966} posed the \emph{worm problem}: determine the infimal area of a planar region capable of containing a congruent copy of every rectifiable curve (``worm'') of length~$1$. Let $\lambda_2$ denote $2$-dimensional Lebesgue measure on $\R^2$ (we also write $\area(X) := \lambda_2(X)$), and define the family of all unit-length rectifiable planar arcs by
+\[
+  \mathcal{A}_1 \;:=\; \bigl\{\gamma([0,1]) \subset \R^2 : \gamma \colon [0,1] \to \R^2 \text{ rectifiable},\; \len(\gamma) = 1\bigr\}.
+\]
+Every convex subset $C \subset \R^2$ is Lebesgue measurable. For the central \emph{convex} worm problem---in which covers are required to be convex, with no compactness, closedness, boundedness, or symmetry assumptions imposed (arbitrary non-convex measurable covers are not treated here)---define the optimal universal cover areas under the full Euclidean isometry group $E(2) = \R^2 \rtimes O(2)$ (translations, rotations, and reflections) and its orientation-preserving subgroup $SE(2) = \R^2 \rtimes SO(2)$ (translations and rotations only) by
+\begin{align*}
+  \alpha \;=\; M_{\pm} &\;:=\; \inf\bigl\{\lambda_2(C) : C \subset \R^2 \text{ convex},\; \forall\,\Gamma \in \mathcal{A}_1\;\exists\, g \in E(2),\; g(\Gamma) \subseteq C\bigr\}, \\
+  M_{+} &\;:=\; \inf\bigl\{\lambda_2(C) : C \subset \R^2 \text{ convex},\; \forall\,\Gamma \in \mathcal{A}_1\;\exists\, g \in SE(2),\; g(\Gamma) \subseteq C\bigr\}.
+\end{align*}
 
 On the upper-bound side, Wetzel~\cite{Wetzel1973} conjectured that a $30^\circ$ circular sector of unit radius (area $\pi/12 \approx 0.261799$) is a universal cover, a conjecture eventually settled by Panraksa and Wichiramala~\cite{PanraksaWichiramala2021}, while Norwood and Poole~\cite{NorwoodPoole2003} improved the convex upper bound to $0.260437$, and Keller~\cite{Keller2026} recently reduced it sharply to $0.24633\dots$ via an explicit quadrilateral cover. On the lower-bound side, Khandhawit, Pagonakis, and Sriswasdi~\cite{KPS2013} established the long-standing benchmark $\alpha \ge 0.232239$ by minimizing the convex-hull area of a unit segment, an equilateral two-link worm, a U-shaped worm with a rectangular hull, and a broadworm. In September 2026, Mazur~\cite{Mazur2026} proved $M_{\pm}, M_{+} > 0.23743658$ from a unit segment, an equilateral two-link worm and an achiral cap worm via mixed areas (an unrefereed preprint with Lean-checked pointwise inequalities), and Ethan Keller~\cite{Keller2026} proved $\alpha \ge 0.239$ in Lean~4 using an explicit four-worm witness family $\{L, T, \UK, \CK\}$.
 
@@ -91,20 +99,25 @@ Keller's four-worm family $\{L, T, \UK, \CK\}$, however, cannot reach $0.24$: Ke
   \item \emph{High-dimensional $9$D pruning near $0.2400$.} Pure polygon-area bounds on $\{L, T, \UK, \CK\}$ are sluggish near the $0.2400$ level set. Incorporating an explicit \emph{Broadworm Width-Deficit Certificate} (Lemma~\ref{lem:wdef}) directly couples $\Wcal$'s certified minimum width $\bpoly \ge 0.438683098484$ into the $9$D multiaffine polynomial lower bound whenever a hull candidate is narrower than $\bpoly$ along a supporting direction.
 \end{enumerate}
 
-\begin{theorem}[Lower bound $\alpha \ge 0.24$ for Moser's convex worm problem]\label{thm:main}
-Let $C \subset \R^2$ be any compact convex set. If for every polygonal arc $W$ in the explicit $26$-worm witness family $\W_{26}$ constructed in Section~\ref{sec:witnesses} there exists a Euclidean isometry $g_W \in E(2) = \R^2 \rtimes O(2)$ such that $g_W(W) \subseteq C$, then
+\begin{theorem}[Unconditional lower bound $\alpha \ge 0.24$ for Moser's convex worm problem]\label{thm:main}
+Let $C \subset \R^2$ be any convex set (not assumed closed, bounded, or symmetric). If for every polygonal arc $W$ in the explicit $26$-worm witness family $\W_{26} \subset \mathcal{A}_1$ constructed in Section~\ref{sec:witnesses} there exists a Euclidean isometry $g_W \in E(2) = \R^2 \rtimes O(2)$ such that $g_W(W) \subseteq C$, then
 \begin{equation}\label{eq:main-bound}
-  \area(C) \;\ge\; \astar \;:=\; \frac{240000000000}{1000000000000} \;=\; 0.240000000000.
+  \lambda_2(C) \;\ge\; \astar \;:=\; \frac{240000000000}{1000000000000} \;=\; 0.240000000000.
 \end{equation}
-Since any planar convex universal cover of finite area contains an isometric copy of the positive-width broadworm $\Wcal$ and is therefore bounded (with its closure being a compact convex universal cover of equal Lebesgue area), the optimal convex universal cover area satisfies $\alpha = M_{\pm} \ge 0.240000000000$.
+In particular, $\alpha = M_{\pm} \ge 0.240000000000$.
 \end{theorem}
 
 \begin{corollary}[Orientation-preserving universal covers]\label{cor:Mplus}
 Under the orientation-preserving rigid motion group $SE(2) = \R^2 \rtimes SO(2)$, every $SE(2)$-cover is in particular an $E(2)$-cover, so Theorem~\ref{thm:main} immediately yields $M_{+} \ge M_{\pm} \ge 0.240000000000$.
 \end{corollary}
 
-\begin{remark}[Complete machine certification and reproducibility]\label{rem:status}
-Theorem~\ref{thm:main} reduces seamlessly to six regions of the symmetry-reduced triangle angle $\phi_T \in [0, \pi/3]$: Regions~M1 and~M0 (comprising the middle regime~M) plus the four sliver partitions L, R1, R2A, and R2B, all certified by the single verbatim zero-float \texttt{\_\_int128} verifier \texttt{code/seal\_02400\_exact.cpp} (pure C++17 \texttt{<thread>}, zero external libraries). All five provenance-stamped certification logs (\texttt{logs/seal\_02400\_\{M,L,R1,R2A,R2B\}.log}, totaling $507.42\text{\,s}$ on a $122$-core AMD EPYC~9354 server) and the $6$-suite ASan/UBSan test harness (\texttt{logs/verify\_primitives\_fuzz.log}) are archived with SHA-256 checksums in \texttt{SHA256SUMS}, supplemented by independent zero-shared-code Python checks in \texttt{checks/}.
+\begin{remark}[Two-layer certification, static certificates, and reproducibility]\label{rem:status}
+Theorem~\ref{thm:main} reduces seamlessly to six regions of the symmetry-reduced triangle angle $\phi_T \in [0, \pi/3]$: Regions~M1 and~M0 (comprising the middle regime~M) plus the four sliver partitions L, R1, R2A, and R2B. To minimize the trusted computing base (TCB), verification is decoupled into two layers:
+\begin{enumerate}[label=(\alph*), leftmargin=2.0em, itemsep=1pt, topsep=2pt]
+  \item \emph{Online prover / static certificate emitter} (\texttt{code/seal\_02400\_exact.cpp} and \texttt{code/emit\_cert.cpp}): performs the $3$D and coupled $9$D $\to$ Lazy-$12$D search ($507.42\text{\,s}$ online; $60{,}745{,}294$ exact leaves) and serializes compact, topologically ordered binary proof certificates (\texttt{MW24CERT}~v1, totaling $969\text{\,MB}$ compressed as five \texttt{.bin.gz} archives).
+  \item \emph{Standalone zero-float verifier} (\texttt{code/verify\_cert.cpp}, pure C++17 \texttt{<thread>}, zero external libraries): contains \emph{no} \texttt{double}, \texttt{float}, \texttt{<cmath>}, convex-hull construction, Frank--Wolfe solver, or heuristic search. It certifies $\Wcal$ and all $9$ Region~M1 slabs directly from scratch and independently replays all five gzipped static certificates (\texttt{gzip -dc cert\_*.bin.gz | ./verify\_cert * -}) in $255.40\text{\,s}$ ($4.26\text{\,min}$) on a $122$-core AMD EPYC~9354 server, enforcing exact topological coverage and full-binary-tree conservation.
+\end{enumerate}
+All provenance-stamped logs (\texttt{logs/}), the Region~M0 certificate (\texttt{certs/cert\_M0.bin.gz}, $23\text{\,KB}$), zero-shared-code Python checks (\texttt{checks/}), and both SHA-256 manifests (\texttt{SHA256SUMS} and \texttt{CERT\_SHA256SUMS}) are archived in the companion repository; all five compressed static certificates are attached to Release~\texttt{v1.1.0}.
 \end{remark}
 
 \paragraph{Organization of the paper.}
@@ -303,7 +316,7 @@ $J^{(11)}$ & $290467$ & $1310, 1385, 1400, 1415$ & $595635, 52255, 27161, 34482$
 
 \section{Symmetry Reduction and Compact Placement Domain}\label{sec:symmetry}
 
-For contradiction, suppose $C \subset \R^2$ is a compact convex set covering every worm in $\W_{26}$ under $E(2)$ and satisfying $\area(C) < \astar = 0.240000000000$.
+For contradiction, suppose $C \subset \R^2$ is a compact convex set (having replaced an arbitrary finite-area convex cover by its compact closure $\overline{C}$ via Lemma~\ref{lem:diam}) covering every worm in $\W_{26}$ under $E(2)$ and satisfying $\area(C) < \astar = 0.240000000000$.
 
 \begin{lemma}[$E(2)$ normalization and chirality elimination]\label{lem:sym}
 Index the four non-segment core worms as $(W_T, W_U, W_C, W_\square) := (T, \UK, \CK, \Usq)$. There exists a Euclidean isometry $g_0 \in E(2)$ such that $C' := g_0(C)$ (with $\area(C') = \area(C)$) satisfies:
@@ -325,7 +338,7 @@ Reducing angles modulo the rotational periods of $\conv(T)$ ($2\pi/3$), $\CK$ ($
 \end{proof}
 
 \begin{lemma}[Broadworm diameter constraint and centroid bounding box]\label{lem:diam}
-If a compact convex set $C' \subset \R^2$ contains a segment $PQ$ of length $d = \norm{Q - P}_2$ and an isometric copy of $\Wcal$, then $\area(C') \ge \frac{1}{2} d \bpoly$. Consequently, under $\area(C') < \astar = 0.24$, every pair of points in $C'$ has distance strictly less than
+If an arbitrary convex set $C' \subset \R^2$ (not assumed closed or bounded) contains a segment $PQ$ of length $d = \norm{Q - P}_2$ and an isometric copy of $\Wcal$, then $\lambda_2(C') \ge \frac{1}{2} d \bpoly$. Consequently, under $\lambda_2(C') < \astar = 0.24$, $C'$ is bounded with every pair of points at distance strictly less than
 \begin{equation}\label{eq:DBW}
   \DBW \;:=\; \left\lceil 10^{12}\cdot\frac{2\astar}{\bpoly}\right\rceil \times 10^{-12} \;=\; 1.094183937469,
 \end{equation}
@@ -452,7 +465,7 @@ Because $0 = \frac{1}{2}v_0 + \frac{1}{2}v_1 \in L \subseteq C'$ and the five pl
 \[
   h_{C'}(u) \;\ge\; \max\Bigl\{0,\; \max_{0 \le k \le 4} (P_k \cdot u)\Bigr\} \;\ge\; 0.
 \]
-Substituting outward \texttt{\_\_int128} lower bounds of this joint support function into~\eqref{eq:joint-mixed} yields a valid lower bound on $\area(C')$ over any $3$D box $B_3$ and any angle interval $\Phi \subseteq [0, 2\overline{\pi}]$. Starting from $16 \times 8 \times 8 = 1{,}024$ seamless $3$D root boxes (\texttt{certify\_region\_M0\_3D}, lines~303--646), each $3$D box is certified if any of four exact \texttt{\_\_int128} tests succeeds: (1)~broadworm diameter $\norm{P_a - P_b}_2 \ge \DBW$ (Lemma~\ref{lem:diam}); (2)~vertical $y$-span $y_{\max} - y_{\min} \ge 2\astar$ among $\{P_0,\dots,P_4\}$ (so $\conv(L \cup \{P_a, P_b\})$ has area $\ge \frac{1}{2}\cdot 1 \cdot (y_{\max} - y_{\min}) \ge \astar$, as in Lemma~\ref{lem:diam}); (3)~multiaffine $3$/$4$/$5$-gon shoelace lower bound $\ge \astar$ on $\{P_0,\dots,P_4\}$ (sound by Lemma~\ref{lem:shoelace}(i), proved independently below); or (4)~adaptive $1$D bisection of $\phi \in [0, 2\overline{\pi}]$ (starting from $128$ seamless intervals, max depth~$12$) certifying~\eqref{eq:joint-mixed} $\ge \astar$ for some worm in the pool across all $\phi \in [0, 2\overline{\pi}]$. Running \texttt{./seal\_02400\_exact M} exhausts all $1{,}024$ roots in $48{,}499$ exact $3$D leaves and $95{,}974 = 2 \times 48{,}499 - 1{,}024$ nodes ($3.84\text{\,s}$, \texttt{logs/seal\_02400\_M.log}).
+Because every coefficient $m/2$, $w_j/4$, and $2\cos\beta_j$ in~\eqref{eq:joint-mixed} is strictly positive, the right-hand side of~\eqref{eq:joint-mixed} is monotonically nondecreasing in each support value $h_{C'}(e_\gamma)$. Hence, over any continuous $3$D box $B_3$ and angle interval $\Phi \subseteq [0, 2\overline{\pi}]$, replacing each $h_{C'}(e_\gamma)$ by the outward \texttt{\_\_int128} interval lower bound on $\inf_{(\theta, t_T) \in B_3,\, \phi \in \Phi} \max(0, \max_{0 \le k \le 4} P_k(\theta, t_T) \cdot e_\gamma)$ yields a sound uniform lower bound on $\area(C')$ throughout $B_3 \times \Phi$. Starting from $16 \times 8 \times 8 = 1{,}024$ seamless $3$D root boxes (\texttt{certify\_region\_M0\_3D}, lines~303--646), each $3$D box is certified if any of four exact \texttt{\_\_int128} tests succeeds: (1)~broadworm diameter $\norm{P_a - P_b}_2 \ge \DBW$ (Lemma~\ref{lem:diam}); (2)~vertical $y$-span $y_{\max} - y_{\min} \ge 2\astar$ among $\{P_0,\dots,P_4\}$ (so $\conv(L \cup \{P_a, P_b\})$ has area $\ge \frac{1}{2}\cdot 1 \cdot (y_{\max} - y_{\min}) \ge \astar$, as in Lemma~\ref{lem:diam}); (3)~multiaffine $3$/$4$/$5$-gon shoelace lower bound $\ge \astar$ on $\{P_0,\dots,P_4\}$ (sound by Lemma~\ref{lem:shoelace}(i), proved independently below); or (4)~adaptive $1$D bisection of $\phi \in [0, 2\overline{\pi}]$ (starting from $128$ seamless intervals, max depth~$12$) certifying~\eqref{eq:joint-mixed} $\ge \astar$ for some worm in the pool across all $\phi \in [0, 2\overline{\pi}]$. Running \texttt{./seal\_02400\_exact M} exhausts all $1{,}024$ roots in $48{,}499$ exact $3$D leaves and $95{,}974 = 2 \times 48{,}499 - 1{,}024$ nodes ($3.84\text{\,s}$, \texttt{logs/seal\_02400\_M.log}).
 \end{proof}
 
 \section{Narrow-Band Slivers Region L and Region R (\texorpdfstring{$32.5\%$}{32.5\%})}\label{sec:slivers}
@@ -642,10 +655,11 @@ Let $\B = \prod_{b=1}^{N_B}([\underline{\phi}_b, \overline{\phi}_b] \times [\und
 Immediate from $P_a = t_b + (c_b v_{a,x}^{(0)} - s_b v_{a,y}^{(0)},\; s_b v_{a,x}^{(0)} + c_b v_{a,y}^{(0)})$, the cross-body bilinearity of $P_a \times P_{a'}$, the same-body identity $(t_b + R(\phi_b)v_a)\times(t_b + R(\phi_b)v_{a'}) = t_b \times R(\phi_b - \phi_{b,0})(v_{a'}^{(0)} - v_a^{(0)}) + v_a \times v_{a'}$, and the triangle inequality over $|z_j| \le 1$, $|z_j z_k| \le 1$. When $\lambda_i > 0$, $\sum_{i=1}^n \lambda_i = 1$, and each term is certified valid on $\B$ by Lemmas~\ref{lem:shoelace} and~\ref{lem:wdef}, $\inf_{z} \widetilde{F}(z) \ge \astar$ contradicts $\area(C') < \astar$ throughout $\B$.
 \end{proof}
 
-Each sliver partition is exhausted by a sound $9$D $\to$ Lazy-$12$D branch-and-bound search in which every step preserves full coverage of the remaining parameter domain: (a)~\emph{leaf certification} proves $\area(C') \ge \astar$ on a box $\B$ via Lemma~\ref{lem:diam} or Lemmas~\ref{lem:shoelace}--\ref{lem:multiaffine}; (b)~\emph{closed-overlap domain contraction} prunes a coordinate tail $[\mathrm{tc}, \mathrm{hi}]$ (or $[\mathrm{lo}, \mathrm{tc}]$) only after certifying that tail independently, shrinking the remaining box to $[\mathrm{lo}, \mathrm{tc}]$ (or $[\mathrm{tc}, \mathrm{hi}]$) with closed overlap at $\mathrm{tc}$; and (c)~\emph{exact binary bisection} (or lazy $12$D lifting, attaching $\Usq$'s full $D_4$-reduced domain $[0, \pi/2] \times [-X_{\max}, X_{\max}] \times [-Y_{\max}, Y_{\max}]$) splits the surviving box without gaps (see Appendix~\ref{app:interval}(iv)).
+\paragraph{Continuous-to-finite box soundness.}
+Every analytical hypothesis in Lemmas~\ref{lem:diam}, \ref{lem:shoelace}, \ref{lem:wdef}, and~\ref{lem:multiaffine} is verified \emph{uniformly over the entire continuous parameter box $\B$}, never merely at discrete sample points: pairwise vertex separation ($\norm{P_a - P_b}_2 \ge \DBW$ or disjoint coordinate enclosures for $Q_0 \neq Q_j$) is checked from outward interval coordinate enclosures $[x_a^{\mathrm{lo}}, x_a^{\mathrm{hi}}] \times [y_a^{\mathrm{lo}}, y_a^{\mathrm{hi}}]$; every three-point cross-product sign in Lemma~\ref{lem:shoelace}(ii)--(iii) and Lemma~\ref{lem:wdef}(1) is certified via the uniform $\ell_1$ lower bound of Lemma~\ref{lem:multiaffine}(ii) on the corresponding square-free degree-$2$ multiaffine determinant; and every linear projection inequality, slope lower bound $c_\pm$, and outer-triangle separation test in Lemma~\ref{lem:wdef}(2)--(3) is certified via the exact multiaffine interval projection bounds of Lemma~\ref{lem:multiaffine}(ii). Combined with closed-overlap domain contraction (pruning a coordinate tail $[\mathrm{tc}, \mathrm{hi}]$ or $[\mathrm{lo}, \mathrm{tc}]$ only after certifying that tail independently, then shrinking the remaining box with closed overlap at $\mathrm{tc}$), exact midpoint bisection with closed overlap at $\mathrm{mid}$, and lazy $12$D lifting attaching $\Usq$'s full $D_4$-reduced domain $[0, \pi/2] \times [-X_{\max}, X_{\max}] \times [-Y_{\max}, Y_{\max}]$, every finite certified search tree rigorously eliminates the entire continuous parameter domain without gaps (see Appendix~\ref{app:interval}(iv)).
 
 \begin{proposition}[Coupled $9$D $\to$ Lazy-$12$D exhaustive certification of Regions~L and~R]\label{prop:slivers}
-The four sliver partitions Region~L, Region~R1, Region~R2A, and Region~R2B are covered by $6{,}144$ seamless $9$D root boxes ($1{,}024$ on L, $1{,}024$ on R1, $2{,}048$ on R2A, $2{,}048$ on R2B; Table~\ref{tab:slivers}). Every accepted $9$D/$12$D leaf and every pruned closed-overlap contraction tail is independently certified in pure \texttt{\_\_int128} arithmetic by \texttt{code/seal\_02400\_exact.cpp} using Lemmas~\ref{lem:diam}, \ref{lem:shoelace}, \ref{lem:wdef}, and~\ref{lem:multiaffine}, with mandatory binary-tree conservation assertions $N_9 = 2(L_9 + H_{12}) - R_9$ and $N_{12} = 2L_{12} - H_{12}$. Exhausting all four partitions certifies $50{,}129{,}825$ exact $9$D leaves ($100{,}788{,}248$ $9$D nodes) and $267{,}371$ lazy $12$D handoffs yielding $10{,}566{,}970$ exact $12$D leaves ($20{,}866{,}569$ $12$D nodes) in $500.90\text{\,s}$ wall-clock time on a $122$-core AMD EPYC~9354 server.
+The four sliver partitions Region~L, Region~R1, Region~R2A, and Region~R2B are covered by $6{,}144$ seamless $9$D root boxes ($1{,}024$ on L, $1{,}024$ on R1, $2{,}048$ on R2A, $2{,}048$ on R2B; Table~\ref{tab:slivers}). Every accepted $9$D/$12$D leaf and every pruned closed-overlap contraction tail is certified in pure \texttt{\_\_int128} arithmetic using Lemmas~\ref{lem:diam}, \ref{lem:shoelace}, \ref{lem:wdef}, and~\ref{lem:multiaffine}, with mandatory binary-tree conservation assertions $N_9 = 2(L_9 + H_{12}) - R_9$ and $N_{12} = 2L_{12} - H_{12}$. Exhausting all four partitions certifies $50{,}129{,}825$ exact $9$D leaves ($100{,}788{,}248$ $9$D nodes) and $267{,}371$ lazy $12$D handoffs yielding $10{,}566{,}970$ exact $12$D leaves ($20{,}866{,}569$ $12$D nodes) in $500.90\text{\,s}$ online (\texttt{code/seal\_02400\_exact.cpp}) and is independently replayed from static gzipped certificates (\texttt{cert\_\{L,R1,R2A,R2B\}.bin.gz}, $969\text{\,MB}$ total) in $250.66\text{\,s}$ by the zero-float standalone verifier \texttt{code/verify\_cert.cpp} on a $122$-core AMD EPYC~9354 server (identical leaf and node counts across every partition).
 \end{proposition}
 
 \begin{remark}[Role of per-partition handoff tuning]\label{rem:handoff}
@@ -673,27 +687,26 @@ R2B   & $[1.004697551196,\; 1.047197551197]$ & $2{,}048$ & $10{,}719{,}163$ & $1
 \end{table}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Combining Lemmas~\ref{lem:sym} and~\ref{lem:diam} reduces any counterexample $\area(C) < 0.24$ to a normalized placement with $\phi_T \in [0, \pi/3] \subseteq [0, 1.047197551197]$. Propositions~\ref{prop:M1} and~\ref{prop:M0} eliminate Region~M ($[0.170, 0.877197551196]$), and Proposition~\ref{prop:slivers} eliminates Regions~L, R1, R2A, and R2B, establishing a contradiction in all cases.
+Suppose for contradiction that a convex set $C \subset \R^2$ covers every arc in $\W_{26}$ under $E(2)$ and satisfies $\lambda_2(C) < \astar = 0.24$. Since $C$ contains an isometric copy of $\Wcal$, Lemma~\ref{lem:diam} implies $\diam(C) < \DBW < \infty$, so $C$ is bounded. Its closure $\overline{C}$ is therefore a compact convex set still covering $\W_{26}$, and because the boundary $\partial C$ of any bounded convex set in $\R^2$ has $2$-dimensional Lebesgue measure zero, $\area(\overline{C}) = \lambda_2(\overline{C}) = \lambda_2(C) < \astar$. Applying Lemmas~\ref{lem:sym} and~\ref{lem:diam} to $\overline{C}$ reduces the problem to a normalized compact convex set $C'$ with $\phi_T \in [0, \pi/3] \subseteq [0, 1.047197551197]$ and centroids in $[-X_{\max}, X_{\max}] \times [-Y_{\max}, Y_{\max}]$. Propositions~\ref{prop:M1} and~\ref{prop:M0} eliminate Region~M ($[0.170, 0.877197551196]$), and Proposition~\ref{prop:slivers} eliminates Regions~L, R1, R2A, and R2B, establishing a contradiction in all cases. Since $\W_{26} \subset \mathcal{A}_1$, taking the infimum over all convex $E(2)$-universal covers yields $\alpha = M_{\pm} \ge 0.240000000000$.
 \end{proof}
 
 \section{Concluding Remarks}\label{sec:concluding}
 
-Theorem~\ref{thm:main} and Corollary~\ref{cor:Mplus} narrow the convex Moser worm problem to the interval $[0.240000,\, 0.24633\dots]$ (combining our lower bound with Keller's quadrilateral cover~\cite{Keller2026}). Two natural directions remain open. First, pushing the lower bound further---say toward $0.241$---appears well within reach of the present architecture by enabling the Broadworm Width-Deficit Certificate (Lemma~\ref{lem:wdef}) inside the $12$D branch-and-bound stage (which already clears the Region~R1 minimum at $\phi_T \approx 0.8825$ in $9$D; cf.\ Remark~\ref{rem:handoff}), optimizing the $20$ rational cap-worms for higher thresholds, and selectively adding a sixth low-symmetry core witness targeting the post-$\Usq$ five-worm valleys. Second, because every certified predicate in \texttt{code/seal\_02400\_exact.cpp} operates strictly in signed integer arithmetic with no external libraries, exporting the verified search tree into a proof-checking kernel such as Lean~4 would yield an end-to-end formally checked version of $\alpha \ge 0.24$.
+Theorem~\ref{thm:main} and Corollary~\ref{cor:Mplus} narrow the convex Moser worm problem to the interval $[0.240000,\, 0.24633\dots]$ (combining our lower bound with Keller's quadrilateral cover~\cite{Keller2026}). Two natural directions remain open. First, pushing the lower bound further---say toward $0.241$---appears well within reach of the present architecture by enabling the Broadworm Width-Deficit Certificate (Lemma~\ref{lem:wdef}) inside the $12$D branch-and-bound stage (which already clears the Region~R1 minimum at $\phi_T \approx 0.8825$ in $9$D; cf.\ Remark~\ref{rem:handoff}), optimizing the $20$ rational cap-worms for higher thresholds, and selectively adding a sixth low-symmetry core witness targeting the post-$\Usq$ five-worm valleys. Second, because our standalone zero-float verifier \texttt{code/verify\_cert.cpp} already consumes an explicit static certificate stream (\texttt{MW24CERT}~v1) using strictly signed integer arithmetic with no floating-point types or external libraries, porting its leaf-checking predicates into a proof assistant such as Lean~4 would directly yield an end-to-end formally checked version of $\alpha \ge 0.24$.
 
 \appendix
 
-\section{Zero-Float \texorpdfstring{\texttt{\_\_int128}}{\_\_int128} Arithmetic and Soundness Invariants}\label{app:interval}
+\section{Zero-Float \texorpdfstring{\texttt{\_\_int128}}{\_\_int128} Arithmetic, Soundness Invariants, and Static Certificates}\label{app:interval}
 
-All verified quantities in \texttt{code/seal\_02400\_exact.cpp} are represented in signed $128$-bit integer fixed-point arithmetic (\texttt{\_\_int128\_t}) at scale $S = 10^{12}$ with runtime assertions enabled (\texttt{-UNDEBUG}). Double-precision floating-point arithmetic is confined strictly to an untrusted heuristic oracle proposing split axes, candidate rings, tilt angles, and Frank--Wolfe weights.
+All verified quantities in both the online prover (\texttt{code/seal\_02400\_exact.cpp}) and the standalone certificate verifier (\texttt{code/verify\_cert.cpp}) are represented in signed $128$-bit integer fixed-point arithmetic (\texttt{\_\_int128\_t}) at scale $S = 10^{12}$ with runtime assertions enabled (\texttt{-UNDEBUG}). In the two-layer certification architecture, double-precision floating-point arithmetic exists \emph{only} inside the untrusted Layer-1 certificate emitter (\texttt{code/emit\_cert.cpp}); the Layer-2 verifier (\texttt{code/verify\_cert.cpp}) contains zero \texttt{double}/\texttt{float} types, zero \texttt{<cmath>} calls, and zero heuristic search, and compiles cleanly under \texttt{-Wall -Wextra -Werror}.
 
 \begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=2pt]
   \item \emph{Exact signed directed multiplication and overflow guard.} For every product $a \cdot b$, \texttt{mul\_dn} and \texttt{mul\_up} (lines~60--69) assert $|a|, |b| < 10^{18}$, guaranteeing $|ab| < 10^{36} < \frac{1}{170}(2^{127}-1)$, and explicitly handle negative products $p = -q < 0$ via $-((q+S-1)/S) = \lfloor p/S \rfloor$ and $-(q/S) = \lceil p/S \rceil$ to eliminate C++ truncation-toward-zero bias.
   \item \emph{Alternating Taylor trigonometric brackets.} For $x \in [0, 2S]$ (asserted at entry in \texttt{cos\_lo\_0\_2}, \texttt{cos\_hi\_0\_2}, \texttt{sin\_hi\_0\_2}, lines~96--125), successive remainder terms satisfy $\hat{x}^2/((2m+1)(2m+2)) \le 4/132 < 1$ ($m \ge 5$), so degree-$10$ lower and degree-$12$/$13$ upper truncations with outward termwise rounding give rigorous enclosures. General intervals are reduced modulo $2[\underline{\pi}, \overline{\pi}]$ outward into $[-\overline{\pi}, \overline{\pi}]$, reflected via $\cos|x| = -\cos|\pi - |x||$ with \texttt{iv\_abs(\{PI\_LO - ax.hi, PI\_HI - ax.lo\})} whenever the midpoint exceeds $1.6S$, and widened by the exact integer radius $r$ using $|\cos'| \le 1$.
   \item \emph{Outward vertex enclosures.} All irrational and non-terminating local vertex coordinates ($T$'s $\sqrt{3}$, $\UK$'s $\beta_U = \frac{11\pi}{24}$ cosines/sines and centroid shift, $\CK$'s $\sqrt{8745}/1024$, and $\Usq$'s $\pm\frac{1}{6}$) are initialized as rigorous intervals \texttt{PtIv} in \texttt{PlacedSetup::init} (lines~721--776) and propagated through \texttt{same\_cross}, \texttt{u0}, and all multiaffine polynomial coefficients.
-  \item \emph{Closed-overlap contraction, splitting, and work-stealing conservation.} Every domain contraction tail certifies $[\mathrm{tc}, \mathrm{hi}]$ or $[\mathrm{lo}, \mathrm{tc}]$ and shrinks the remaining box to $[\mathrm{lo}, \mathrm{tc}]$ or $[\mathrm{tc}, \mathrm{hi}]$ (closed overlap at $\mathrm{tc}$, zero gap). Every $3$D/$9$D/$12$D binary split asserts $\mathrm{lo} < \mathrm{mid} < \mathrm{hi}$ and overlaps at $\mathrm{mid}$. The \texttt{std::thread} work-stealing queue (lines~2118--2214) synchronizes \texttt{work\_q} and \texttt{active\_workers} under a single mutex and enforces exact full-binary-tree node conservation $N_9 = 2(L_9 + H_{12}) - R_9$ and $N_{12} = 2L_{12} - H_{12}$ before exit.
+  \item \emph{Closed-overlap contraction, splitting, and topological static certificate replay.} Every domain contraction tail certifies $[\mathrm{tc}, \mathrm{hi}]$ or $[\mathrm{lo}, \mathrm{tc}]$ and shrinks the remaining box to $[\mathrm{lo}, \mathrm{tc}]$ or $[\mathrm{tc}, \mathrm{hi}]$ (closed overlap at $\mathrm{tc}$, zero gap). Every $3$D/$9$D/$12$D binary split asserts $\mathrm{lo} < \mathrm{mid} < \mathrm{hi}$ and overlaps at $\mathrm{mid}$. In the static \texttt{MW24CERT}~v1 format, each chunk encodes a pre-order DFS tree of splits, contractions, $12$D handoffs, leaf certificates (with explicit Lemma~\ref{lem:shoelace} fan/chord witness proofs and Lemma~\ref{lem:wdef} cap/tilt parameters), and deferred child-chunk references (\texttt{OP\_DEFER}) emitted strictly in parent-before-child topological order. The standalone verifier initializes a \texttt{pending} map with the exact $R_9$ root boxes, verifies every chunk once against its derived box (rejecting duplicate, orphan, truncated, or trailing bytes), and asserts \texttt{pending.empty()} alongside exact full-binary-tree node conservation $N_9 = 2(L_9 + H_{12}) - R_9$ and $N_{12} = 2L_{12} - H_{12}$ before exiting with status~$0$.
 \end{enumerate}
 
-\clearpage
 \section{Lemma-to-Code Audit Map and SHA-256 Manifest}\label{app:audit}
 
 Table~\ref{tab:audit-map} links every analytical step of this paper to its exact implementation in \texttt{code/seal\_02400\_exact.cpp} and to its test in \texttt{code/verify\_primitives\_fuzz.cpp}, which \texttt{\#include}s the verifier itself.
@@ -722,10 +735,37 @@ $9$D$\to 12$D B\&B \& queue (Prop.~\ref{prop:slivers}) & \texttt{process\_box\_T
 \end{tabular}
 \end{table}
 
+\paragraph{Independent static certificate verification summary.}
+Table~\ref{tab:certs} records the five compressed \texttt{MW24CERT}~v1 static certificates independently verified from gzip streams by \texttt{code/verify\_cert.cpp} (alongside direct zero-float certification of Region~M1 in $3.56\text{\,s}$, totaling $255.40\text{\,s}$ across all six regions; verbatim logs in \texttt{logs/verify\_cert\_*.log}).
+
+\begin{table}[!ht]
+\centering
+\caption{Independent zero-float replay of static \texttt{MW24CERT}~v1 certificates by \texttt{code/verify\_cert.cpp} ($122$-core AMD EPYC~9354, \texttt{g++ -std=c++17 -O3 -pthread -UNDEBUG -Wall -Wextra -Werror}).}
+\label{tab:certs}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+\textbf{Reg.} & \textbf{Certificate archive} & \textbf{Raw / \texttt{.gz}} & \textbf{Chunks} & \textbf{Verified leaves} & \textbf{Replay (s)} & \textbf{SHA-256 (prefix)} \\
+\midrule
+M1  & \emph{Direct $9$-slab grid} & --- & --- & $9$ slabs & $3.56$ & \emph{Deterministic in \texttt{verify\_cert.cpp}} \\
+M0  & \texttt{cert\_M0.bin.gz}  & $210\text{\,KB}$ / $23\text{\,KB}$  & $1{,}024$  & $48{,}499$     & $1.19$   & \texttt{ec246f8e19706f20\dots} \\
+L   & \texttt{cert\_L.bin.gz}   & $103\text{\,MB}$ / $40\text{\,MB}$  & $38{,}836$ & $3{,}028{,}182$  & $7.38$   & \texttt{82113aebc8282b51\dots} \\
+R1  & \texttt{cert\_R1.bin.gz}  & $1.3\text{\,GB}$ / $463\text{\,MB}$ & $98{,}946$ & $27{,}608{,}045$ & $128.56$ & \texttt{cf135eebdaf07402\dots} \\
+R2A & \texttt{cert\_R2A.bin.gz} & $604\text{\,MB}$ / $211\text{\,MB}$ & $48{,}151$ & $13{,}422{,}348$ & $50.47$  & \texttt{02e12ad40c5af693\dots} \\
+R2B & \texttt{cert\_R2B.bin.gz} & $729\text{\,MB}$ / $255\text{\,MB}$ & $59{,}027$ & $16{,}638{,}220$ & $64.25$  & \texttt{7e7a0dc4bbb7702e\dots} \\
+\midrule
+\textbf{Total} & \textbf{All $6$ regions} & $\mathbf{2.7\text{\,GB}}$ / $\mathbf{969\text{\,MB}}$ & $\mathbf{245{,}984}$ & $\mathbf{60{,}745{,}294}$ + $9$ slabs & $\mathbf{255.40}$ & \textbf{Full hashes in \texttt{CERT\_SHA256SUMS}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{SHA-256 checksums of archived source files.}
 \begin{itemize}[leftmargin=1.8em, itemsep=0pt, topsep=2pt, parsep=0pt]
-  \item \texttt{code/seal\_02400\_exact.cpp}:\\{\scriptsize\texttt{b76e68fea39b559e159a530cd16fbbccbda11923b656b7d0ea1e345b44dc3a40}}
-  \item \texttt{code/verify\_primitives\_fuzz.cpp}:\\{\scriptsize\texttt{45b3ba83d8a9facb14f96d506617a09c2bdc0046d8609dbd0653ab185ff6e250}}
+  \item \texttt{code/verify\_cert.cpp} (standalone zero-float TCB verifier):\\{\scriptsize\texttt{9dd8db18ff811d26cdf6a986cf00b16f4ce5361a6d19328e0fdceaecfda20bb0}}
+  \item \texttt{code/emit\_cert.cpp} (Layer-1 static certificate emitter):\\{\scriptsize\texttt{9851d754cc743d455f07e67ac6eb3e1619cd3fde3bcfde3ba033d36912798400}}
+  \item \texttt{code/seal\_02400\_exact.cpp} (online prover):\\{\scriptsize\texttt{b76e68fea39b559e159a530cd16fbbccbda11923b656b7d0ea1e345b44dc3a40}}
+  \item \texttt{code/verify\_primitives\_fuzz.cpp} (ASan/UBSan test harness):\\{\scriptsize\texttt{45b3ba83d8a9facb14f96d506617a09c2bdc0046d8609dbd0653ab185ff6e250}}
 \end{itemize}
 
 {\small

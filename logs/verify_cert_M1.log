@@ -1,0 +1,19 @@
+=== INDEPENDENT ZERO-FLOAT CERTIFICATE VERIFICATION PROVENANCE ===
+UTC timestamp : 2026-12-16T21:48:26Z
+Host / Kernel : Linux ta 5.4.0-216-generic #236-Ubuntu SMP Fri Apr 11 19:53:21 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+Compiler      : g++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0
+Flags         : -std=c++17 -O3 -pthread -UNDEBUG -Wall -Wextra -Werror
+Verifier SHA  : 9dd8db18ff811d26cdf6a986cf00b16f4ce5361a6d19328e0fdceaecfda20bb0  verify_cert.cpp
+Command       : ./verify_cert M1
+======================================================================
+[VERIFIED __int128] W_cal24: len <= 999998/1000000, b_poly >= 0.438683098484
+  [M1 Slab 1] certified >= 0.240044418305
+  [M1 Slab 2] certified >= 0.240187593502
+  [M1 Slab 3] certified >= 0.240372585786
+  [M1 Slab 4] certified >= 0.240217320635
+  [M1 Slab 5] certified >= 0.240102809687
+  [M1 Slab 6] certified >= 0.240100302475
+  [M1 Slab 7] certified >= 0.240052977948
+  [M1 Slab 8] certified >= 0.240077287816
+  [M1 Slab 9] certified >= 0.240095389545
+[PASS] M1 verified >= 0.240044418305 in 3.555s

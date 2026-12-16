@@ -7,13 +7,29 @@
 
 **Authors:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620)), Shibo Zheng (`2023151610075@stu.scu.edu.cn`, ORCID: [0009-0006-4347-0098](https://orcid.org/0009-0006-4347-0098))
 
-Self-contained mathematical manuscript, zero-floating-point signed 128-bit integer (`__int128`) verification source, a 6-suite ASan/UBSan test harness for the verifier's primitives and certificates, independent Python sanity checks (`checks/`), and verbatim provenance-stamped certification logs establishing the theorem
+Self-contained mathematical manuscript, **two-layer zero-floating-point signed 128-bit integer (`__int128`) verification architecture** (prover/emitter `code/emit_cert.cpp` + standalone zero-float verifier `code/verify_cert.cpp` containing **zero `double`/`float`/`<cmath>` and zero search heuristics**), online prover `code/seal_02400_exact.cpp`, a 6-suite ASan/UBSan test harness, independent Python sanity checks (`checks/`), static binary certificates (`MW24CERT` v1, 969 MB compressed across Release `v1.1.0`), and verbatim provenance-stamped certification logs establishing unconditionally for every convex subset $C \subset \mathbb{R}^2$ (no compactness, closedness, boundedness, or symmetry assumed) that
 
 $$M_{+} \;\ge\; \alpha = M_{\pm} \;\ge\; \frac{240000000000}{1000000000000} \;=\; 0.240000000000$$
 
-for the minimum area of a planar convex universal cover of all unit-length rectifiable curves under the full Euclidean isometry group $E(2) = \mathbb{R}^2 \rtimes O(2)$ (allowing translations, rotations, and reflections), and immediately under the orientation-preserving subgroup $SE(2) = \mathbb{R}^2 \rtimes SO(2)$ as well (Corollary 1.2).
+under the full Euclidean isometry group $E(2) = \mathbb{R}^2 \rtimes O(2)$ (allowing translations, rotations, and reflections), and immediately under the orientation-preserving subgroup $SE(2) = \mathbb{R}^2 \rtimes SO(2)$ as well (Corollary 1.2).
 
-This crosses the $0.24$ barrier for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the area ($\approx 0.23943903$) of the best joint placement of Keller's four-worm witness family $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}\}$ that Keller reports (found numerically, arXiv:2609.21968 Fig. 2), which caps what that family alone can certify. The entire exhaustive certification spans **9 1D mixed-area slabs** and **$60{,}745{,}294$ exact `__int128` branch-and-bound leaves ($121{,}750{,}791$ tree nodes)** across all six regions, completing in **$507.42\text{\,s}$ ($8.46\text{\,min}$)** on a 122-core AMD EPYC 9354 server.
+This crosses the $0.24$ barrier for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the area ($\approx 0.23943903$) of the best joint placement of Keller's four-worm witness family $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}\}$ that Keller reports (found numerically, arXiv:2609.21968 Fig. 2), which caps what that family alone can certify. The entire exhaustive certification spans **9 1D mixed-area slabs** and **$60{,}745{,}294$ exact `__int128` branch-and-bound leaves ($121{,}750{,}791$ tree nodes)** across all six regions, finishing in **$507.42\text{\,s}$** online and independently replayed from static `.bin.gz` certificates in **$255.40\text{\,s}$ ($4.26\text{\,min}$)** by the zero-float verifier `code/verify_cert.cpp` on a 122-core AMD EPYC 9354 server.
+
+---
+
+## Independent Static Certificate Replay (`code/verify_cert.cpp`)
+
+To minimize the trusted computing base (TCB), every floating-point heuristic (convex-hull construction, Frank–Wolfe optimization, split-axis selection) is eliminated from the standalone verifier **`code/verify_cert.cpp`** (SHA-256 `9dd8db18...fda20bb0`; zero `double`, zero `float`, zero `<cmath>`, compiles with `-Wall -Wextra -Werror -UNDEBUG`). All five gzipped static certificates (`969 MB` total) are published as assets on **GitHub Release `v1.1.0`** (`cert_M0.bin.gz` is also tracked directly in `certs/`):
+
+| Region | Static Certificate (`Release v1.1.0`) | Raw / `.gz` Size | Chunks | Verified Leaves | Zero-Float Replay | Verification Log |
+| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
+| **M1** | *Direct 9-slab `__int128` grid* | — | — | `9` slabs ($\ge 0.2400444$) | `3.56s` | [`logs/verify_cert_M1.log`](logs/verify_cert_M1.log) |
+| **M0** | [`certs/cert_M0.bin.gz`](certs/cert_M0.bin.gz) | `210 KB` / `23 KB` | `1,024` | `48,499` (3D) | `1.19s` | [`logs/verify_cert_M0.log`](logs/verify_cert_M0.log) |
+| **L** | `cert_L.bin.gz` | `103 MB` / `40 MB` | `38,836` | `3,028,182` (9D+12D) | `7.38s` | [`logs/verify_cert_L.log`](logs/verify_cert_L.log) |
+| **R1** | `cert_R1.bin.gz` | `1.3 GB` / `463 MB` | `98,946` | `27,608,045` (9D) | `128.56s` | [`logs/verify_cert_R1.log`](logs/verify_cert_R1.log) |
+| **R2A** | `cert_R2A.bin.gz` | `604 MB` / `211 MB` | `48,151` | `13,422,348` (9D+12D) | `50.47s` | [`logs/verify_cert_R2A.log`](logs/verify_cert_R2A.log) |
+| **R2B** | `cert_R2B.bin.gz` | `729 MB` / `255 MB` | `59,027` | `16,638,220` (9D+12D) | `64.25s` | [`logs/verify_cert_R2B.log`](logs/verify_cert_R2B.log) |
+| **Total** | **All 6 Regions (`CERT_SHA256SUMS`)** | **`2.7 GB` / `969 MB`** | **`245,984`** | **`60,745,294` + 9 slabs** | **`255.40s`** | **100% PASS** |
 
 ---
 
@@ -44,20 +60,22 @@ moser-worm-02400-lower-bound/
 │   ├── main.tex                       # Full self-contained LaTeX manuscript (with Appendices A & B)
 │   └── main.pdf                       # Compiled manuscript PDF (0 errors, 0 warnings, 0 overfull hboxes)
 ├── code/
-│   ├── seal_02400_exact.cpp           # Verbatim zero-float __int128 C++17 verifier (2,238 lines, pure <thread>)
+│   ├── verify_cert.cpp                # Standalone ZERO-FLOAT __int128 static certificate verifier (TCB; zero double/float/<cmath>)
+│   ├── emit_cert.cpp                  # Layer-1 prover emitting topologically ordered MW24CERT v1 binary certificates
+│   ├── seal_02400_exact.cpp           # Verbatim online zero-float __int128 C++17 prover (2,238 lines, pure <thread>)
 │   └── verify_primitives_fuzz.cpp     # 6-suite ASan+UBSan test harness (#includes seal_02400_exact.cpp)
+├── certs/
+│   └── cert_M0.bin.gz                 # Compressed static MW24CERT v1 certificate for Region M0 (23 KB; L/R1/R2A/R2B on Release v1.1.0)
 ├── checks/                            # Independent Python checks of the witness data, Lemma 5.1(i) and Lemma 5.2 (see checks/README.md)
 ├── logs/
-│   ├── seal_02400_M.log               # Provenance-stamped certification log: W_cal24 + Region M1 + Region M0 (6.52s)
-│   ├── seal_02400_L.log               # Provenance-stamped certification log: Region L (15.51s)
-│   ├── seal_02400_R1.log              # Provenance-stamped certification log: Region R1 (245.75s)
-│   ├── seal_02400_R2A.log             # Provenance-stamped certification log: Region R2A (101.04s)
-│   ├── seal_02400_R2B.log             # Provenance-stamped certification log: Region R2B (138.60s)
+│   ├── verify_cert_{M1,M0,L,R1,R2A,R2B}.log  # Provenance-stamped standalone zero-float replay logs (255.40s total)
+│   ├── seal_02400_{M,L,R1,R2A,R2B}.log       # Provenance-stamped online certification logs (507.42s total)
 │   └── verify_primitives_fuzz.log     # Verbatim ASan/UBSan test-harness log (6/6 suites PASS)
-├── .github/workflows/verify.yml       # Continuous integration (SHA-256 + ASan/UBSan fuzz + Mode M + smoke)
-├── Makefile                           # One-command build, verify, full provenance-logged run, and PDF build
-├── SHA256SUMS                         # Cryptographic manifest of verified code and all 6 logs
-├── CITATION.cff                       # Machine-readable citation metadata (v1.0.2)
+├── .github/workflows/verify.yml       # Continuous integration (SHA-256 + zero-float check + ASan/UBSan + static M0 cert + smoke)
+├── Makefile                           # One-command build, verify, static cert verification, full run, and PDF build
+├── SHA256SUMS                         # Cryptographic manifest of verified code, certs/cert_M0.bin.gz, and all 12 logs
+├── CERT_SHA256SUMS                    # Cryptographic manifest of emit_cert.cpp, verify_cert.cpp, and all 5 Release v1.1.0 .bin.gz certs
+├── CITATION.cff                       # Machine-readable citation metadata (v1.1.0)
 ├── .zenodo.json                       # Zenodo archive metadata
 ├── HISTORY.md                         # Development history (0.2396 -> 0.2400) and white-box audit log
 └── LICENSE                            # MIT License (code & logs); manuscript under CC BY 4.0
@@ -76,19 +94,29 @@ make sha256
 # 2. Run the 6-suite test harness under ASan + UBSan (~5 s)
 make verify-fuzz
 
-# 3. Reproduce W_cal24 + Region M1 (9 slabs) + Region M0 (48,499 3D leaves) (~6.5 s on 122 cores, ~20 s on 10 cores)
+# 3. Independently verify W_cal24 + Region M1 (9 slabs) + static Region M0 cert (+ tamper test) via zero-float verify_cert.cpp (~10 s)
+make verify-cert-m
+
+# 4. Independently replay ANY Release v1.1.0 static certificate stream (L, R1, R2A, R2B) via zero-float verify_cert.cpp
+#    (after downloading cert_*.bin.gz from Release v1.1.0 and verifying against CERT_SHA256SUMS)
+# gzip -dc cert_L.bin.gz   | ./build/verify_cert L -
+# gzip -dc cert_R1.bin.gz  | ./build/verify_cert R1 -
+# gzip -dc cert_R2A.bin.gz | ./build/verify_cert R2A -
+# gzip -dc cert_R2B.bin.gz | ./build/verify_cert R2B -
+
+# 5. Reproduce W_cal24 + Region M1 + Region M0 online (~6.5 s on 122 cores, ~20 s on 10 cores)
 make verify-m
 
-# 4. Run fast subtree smoke tests across Regions L, R1, R2A, and R2B (~3 s)
+# 6. Run fast subtree smoke tests across Regions L, R1, R2A, and R2B (~3 s)
 make verify-smoke
 
-# 5. Re-run the ENTIRE exhaustive proof (M + L + R1 + R2A + R2B) with provenance headers (~8.5 min on 122 cores)
+# 7. Re-run the ENTIRE exhaustive proof online (M + L + R1 + R2A + R2B) with provenance headers (~8.5 min on 122 cores)
 make verify-all-logged
 
-# 6. Recompile paper/main.pdf from source
+# 8. Recompile paper/main.pdf from source
 make pdf
 
-# 7. Run independent Python sanity checks of witness data, Lemma 5.1(i), and Lemma 5.2 (optional; requires numpy, scipy, sympy, mpmath)
+# 9. Run independent Python sanity checks of witness data, Lemma 5.1(i), and Lemma 5.2 (optional; requires numpy, scipy, sympy, mpmath)
 python3 checks/check_witnesses.py
 python3 checks/check_shoelace5.py
 python3 checks/check_wdef.py
@@ -118,7 +146,7 @@ python3 checks/check_wdef.py
   title        = {A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem},
   year         = {2026},
   month        = dec,
-  note         = {Release v1.0.2; self-contained manuscript, zero-float \_\_int128 verifier, independent Python checks, and complete certification logs},
+  note         = {Release v1.1.0; self-contained manuscript, two-layer zero-float \_\_int128 certificate verifier, static MW24CERT v1 certificates, independent Python checks, and complete certification logs},
   howpublished = {\url{https://github.com/nut109/moser-worm-02400-lower-bound}}
 }
 ```
