@@ -29,7 +29,7 @@ build-cert:
 	$(CXX) $(CXXFLAGS) -Werror code/verify_cert.cpp -o $(BIN_VCERT)
 	$(CXX) $(CXXFLAGS) -Werror code/emit_cert.cpp -o $(BIN_EMIT)
 
-# Independent zero-float verification of W_cal24 + M1 (9 slabs) + static M0 certificate (+ tamper rejection check)
+# Standalone zero-float verification of W_cal24 + M1 (9 slabs) + static M0 certificate (+ tamper rejection check)
 verify-cert-m: build-cert
 	./$(BIN_VCERT) M1
 	gzip -dc certs/cert_M0.bin.gz | ./$(BIN_VCERT) M0 -

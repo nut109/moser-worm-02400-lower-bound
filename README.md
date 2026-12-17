@@ -7,19 +7,19 @@
 
 **Authors:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620)), Shibo Zheng (`2023151610075@stu.scu.edu.cn`, ORCID: [0009-0006-4347-0098](https://orcid.org/0009-0006-4347-0098))
 
-Self-contained mathematical manuscript, **two-layer zero-floating-point signed 128-bit integer (`__int128`) verification architecture** (prover/emitter `code/emit_cert.cpp` + standalone zero-float verifier `code/verify_cert.cpp` containing **zero `double`/`float`/`<cmath>` and zero search heuristics**), online prover `code/seal_02400_exact.cpp`, a 6-suite ASan/UBSan test harness, independent Python sanity checks (`checks/`), static binary certificates (`MW24CERT` v1, 969 MB compressed across Release `v1.1.0`), and verbatim provenance-stamped certification logs establishing unconditionally for every convex subset $C \subset \mathbb{R}^2$ (no compactness, closedness, boundedness, or symmetry assumed) that
+Mathematical manuscript, **two-layer zero-floating-point signed 128-bit integer (`__int128`) verification architecture** (prover/emitter `code/emit_cert.cpp` + standalone zero-float checker `code/verify_cert.cpp` containing **zero `double`/`float`/`<cmath>` and zero search heuristics**), online prover `code/seal_02400_exact.cpp`, a 6-suite ASan/UBSan test harness, independent Python sanity checks (`checks/`), static binary certificates (`MW24CERT` v1, 969 MB compressed across Release `v1.1.0`), and verbatim provenance-stamped certification logs proving that every convex subset $C \subset \mathbb{R}^2$ (no compactness, closedness, boundedness, or symmetry assumed) covering every unit-length rectifiable arc under $E(2) = \mathbb{R}^2 \rtimes O(2)$ has area $\lambda_2(C) \ge 0.24$, and hence
 
 $$M_{+} \;\ge\; \alpha = M_{\pm} \;\ge\; \frac{240000000000}{1000000000000} \;=\; 0.240000000000$$
 
 under the full Euclidean isometry group $E(2) = \mathbb{R}^2 \rtimes O(2)$ (allowing translations, rotations, and reflections), and immediately under the orientation-preserving subgroup $SE(2) = \mathbb{R}^2 \rtimes SO(2)$ as well (Corollary 1.2).
 
-This crosses the $0.24$ barrier for Moser's convex worm problem, strictly surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the area ($\approx 0.23943903$) of the best joint placement of Keller's four-worm witness family $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}\}$ that Keller reports (found numerically, arXiv:2609.21968 Fig. 2), which caps what that family alone can certify. The entire exhaustive certification spans **9 1D mixed-area slabs** and **$60{,}745{,}294$ exact `__int128` branch-and-bound leaves ($121{,}750{,}791$ tree nodes)** across all six regions, finishing in **$507.42\text{\,s}$** online and independently replayed from static `.bin.gz` certificates in **$255.40\text{\,s}$ ($4.26\text{\,min}$)** by the zero-float verifier `code/verify_cert.cpp` on a 122-core AMD EPYC 9354 server.
+This crosses the $0.24$ barrier for Moser's convex worm problem, surpassing both Ethan Keller's September 2026 theorem ($\alpha \ge 0.239$, arXiv:2609.21968) and the area ($\approx 0.23943903$) of the best joint placement of Keller's four-worm witness family $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}\}$ that Keller reports (found numerically, arXiv:2609.21968 Fig. 2), which caps what that family alone can certify. Building on Keller's placement-box framework and Mazur's mixed-area approach, the exhaustive certification spans **9 1D mixed-area slabs** and **$60{,}745{,}294$ exact `__int128` branch-and-bound leaves ($121{,}750{,}791$ tree nodes)** across all six regions, finishing in **$507.42\text{\,s}$** online and replayed from static `.bin.gz` certificates in **$255.40\text{\,s}$ ($4.26\text{\,min}$)** by the zero-float checker `code/verify_cert.cpp` on a 122-core AMD EPYC 9354 server.
 
 ---
 
-## Independent Static Certificate Replay (`code/verify_cert.cpp`)
+## Static Certificate Replay (`code/verify_cert.cpp`)
 
-To minimize the trusted computing base (TCB), every floating-point heuristic (convex-hull construction, Frank–Wolfe optimization, split-axis selection) is eliminated from the standalone verifier **`code/verify_cert.cpp`** (SHA-256 `9dd8db18...fda20bb0`; zero `double`, zero `float`, zero `<cmath>`, compiles with `-Wall -Wextra -Werror -UNDEBUG`). All five gzipped static certificates (`969 MB` total) are published as assets on **GitHub Release `v1.1.0`** (`cert_M0.bin.gz` is also tracked directly in `certs/`):
+To minimize the trusted computing base (TCB), every floating-point heuristic (convex-hull construction, Frank–Wolfe optimization, split-axis selection) is eliminated from the standalone checker **`code/verify_cert.cpp`** (SHA-256 `9dd8db18...fda20bb0`; zero `double`, zero `float`, zero `<cmath>`, compiles with `-Wall -Wextra -Werror -UNDEBUG`). The checker shares its exact `__int128` arithmetic kernel (fixed-point primitives, trigonometric enclosures, vertex setup) with the prover and re-checks every computational step of the proof. All five gzipped static certificates (`969 MB` total) are published as assets on **GitHub Release `v1.1.0`** (`cert_M0.bin.gz` is also tracked directly in `certs/`):
 
 | Region | Static Certificate (`Release v1.1.0`) | Raw / `.gz` Size | Chunks | Verified Leaves | Zero-Float Replay | Verification Log |
 | :--- | :--- | ---: | ---: | ---: | ---: | :--- |
@@ -37,7 +37,7 @@ To minimize the trusted computing base (TCB), every floating-point heuristic (co
 
 Every lemma and computational partition in [`paper/main.pdf`](paper/main.pdf) maps 1-to-1 to verified source code and archived logs (`code/seal_02400_exact.cpp` SHA-256 `b76e68fea39b559e159a530cd16fbbccbda11923b656b7d0ea1e345b44dc3a40`):
 
-| Paper Component | $\phi_T$ / Domain | Primary Code (`code/seal_02400_exact.cpp`) | Archived Log | Exact Certified Counts & Runtime |
+| Paper Component | $\phi_T$ / Domain | Online Prover (`code/seal_02400_exact.cpp`) | Archived Log | Exact Certified Counts & Runtime |
 | :--- | :--- | :--- | :--- | :--- |
 | **Zero-float `__int128` primitives & trig** (App. A) | Scale $S = 10^{12}$, `-UNDEBUG` | `mul_dn/up`, `iv_*`, `cos_lo/hi_0_2`, `*_point_iv` (L60–142) | [`logs/verify_primitives_fuzz.log`](logs/verify_primitives_fuzz.log) | **PASS** (Suites 1–2, ASan+UBSan, 0 errors) |
 | **Broadworm $W_{\mathrm{cal},24}$** (Sec. 2.2) | 25 vertices, 24 segments | `certify_W_cal24` (L148–188) | [`logs/seal_02400_M.log`](logs/seal_02400_M.log) + Fuzz Suite 3 | **Certified** (`len <= 0.999998`, `b_poly >= 0.438683098484`) |
@@ -57,7 +57,7 @@ Every lemma and computational partition in [`paper/main.pdf`](paper/main.pdf) ma
 ```text
 moser-worm-02400-lower-bound/
 ├── paper/
-│   ├── main.tex                       # Full self-contained LaTeX manuscript (with Appendices A & B)
+│   ├── main.tex                       # Full LaTeX manuscript (with Appendices A & B)
 │   └── main.pdf                       # Compiled manuscript PDF (0 errors, 0 warnings, 0 overfull hboxes)
 ├── code/
 │   ├── verify_cert.cpp                # Standalone ZERO-FLOAT __int128 static certificate verifier (TCB; zero double/float/<cmath>)
@@ -88,16 +88,16 @@ moser-worm-02400-lower-bound/
 The verifier uses only standard C++17 (`<thread>`, `<atomic>`, `<mutex>`, `<cassert>`) with **zero external library or OpenMP dependencies** and compiles with **0 warnings** under both `g++` and `clang++` (`-Wall -Wextra -UNDEBUG`).
 
 ```bash
-# 1. Verify SHA-256 checksums of source code and all 6 archived logs
+# 1. Verify SHA-256 checksums of source code, cert_M0.bin.gz, and all 12 archived logs
 make sha256
 
 # 2. Run the 6-suite test harness under ASan + UBSan (~5 s)
 make verify-fuzz
 
-# 3. Independently verify W_cal24 + Region M1 (9 slabs) + static Region M0 cert (+ tamper test) via zero-float verify_cert.cpp (~10 s)
+# 3. Verify W_cal24 + Region M1 (9 slabs) + static Region M0 cert (+ tamper test) via zero-float verify_cert.cpp (~10 s)
 make verify-cert-m
 
-# 4. Independently replay ANY Release v1.1.0 static certificate stream (L, R1, R2A, R2B) via zero-float verify_cert.cpp
+# 4. Replay ANY Release v1.1.0 static certificate stream (L, R1, R2A, R2B) via zero-float verify_cert.cpp
 #    (after downloading cert_*.bin.gz from Release v1.1.0 and verifying against CERT_SHA256SUMS)
 # gzip -dc cert_L.bin.gz   | ./build/verify_cert L -
 # gzip -dc cert_R1.bin.gz  | ./build/verify_cert R1 -
@@ -130,7 +130,7 @@ python3 checks/check_wdef.py
 
 1. **Zero-Float Trusted Computing Base (`-UNDEBUG`).** All certified arithmetic runs in signed 128-bit fixed-point integers (`__int128_t`, scale $S = 10^{12}$) with runtime overflow guards (`|a|, |b| < 10^{18}` $\implies |ab| < 10^{36} < \frac{1}{170}(2^{127}-1)$), exact negative-product floor/ceil rounding, and alternating Taylor trigonometric enclosures. Floating-point code acts strictly as an untrusted oracle proposing split axes, candidate rings, tilt angles, and Frank–Wolfe weights.
 2. **Exact 3D Joint Mixed-Area Octree (Region M0).** Bridges the transition band $\theta \in [0.170, 0.220]$ where decoupled 1D $L$/$T$ mixed-area bounds dip below $0.2400$, using the joint support function $h_{C'}(u) \ge \max(0, \max_{k=0..4} P_k \cdot u)$ inside an adaptive 128-bin $\phi$-bisection over $1{,}024$ 3D roots ($48{,}499$ exact leaves in `3.84s`).
-3. **Broadworm Width-Deficit Certificate (Lemma 5.2).** Directly couples $W_{\mathrm{cal},24}$'s certified width $b_{\mathrm{poly}} \ge 0.438683098484$ into the 9D multiaffine polynomial lower bound by adding $+\frac{c}{2}(b_{\mathrm{poly}} - (t_2 - b_2)\cdot u)$ whenever pairwise interior-disjoint top and bottom outer triangles exist in $C' \setminus P$. Remarkably, near $\phi_T \approx 0.8825$ in Region R1, the five-worm family $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}, U_\square\}$ without broadworm width-deficit dips to $0.239956 < 0.24$, whereas Lemma 5.2 certifies it in 9D ($\ge 0.24021$) with zero 12D handoffs.
+3. **Broadworm Width-Deficit Certificate (Lemma 5.2).** Directly couples $W_{\mathrm{cal},24}$'s certified width $b_{\mathrm{poly}} \ge 0.438683098484$ into the 9D multiaffine polynomial lower bound by adding $+\frac{c}{2}(b_{\mathrm{poly}} - (t_2 - b_2)\cdot u)$ whenever pairwise interior-disjoint top and bottom outer triangles exist in $C' \setminus P$. Near $\phi_T \approx 0.8825$ in Region R1, floating-point experiments indicate that the five-worm family $\{L, T, U_{\mathrm{Keller}}, C_{\mathrm{Keller}}, U_\square\}$ without broadworm width-deficit dips to about $0.239956 < 0.24$, whereas Lemma 5.2 certifies it in 9D (numerically $\ge 0.24021$) with zero 12D handoffs.
 4. **Exact Binary-Tree Conservation.** Every partition enforces exact full-binary-tree conservation $N_9 = 2(L_9 + H_{12}) - R_9$ and $N_{12} = 2 L_{12} - H_{12}$ before exiting with status 0.
 
 ---
@@ -146,7 +146,7 @@ python3 checks/check_wdef.py
   title        = {A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem},
   year         = {2026},
   month        = dec,
-  note         = {Release v1.1.0; self-contained manuscript, two-layer zero-float \_\_int128 certificate verifier, static MW24CERT v1 certificates, independent Python checks, and complete certification logs},
+  note         = {Release v1.1.0; manuscript, two-layer zero-float \_\_int128 certificate checker, static MW24CERT v1 certificates, independent Python checks, and complete certification logs},
   howpublished = {\url{https://github.com/nut109/moser-worm-02400-lower-bound}}
 }
 ```

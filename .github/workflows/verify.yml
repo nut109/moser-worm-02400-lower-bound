@@ -28,7 +28,7 @@ jobs:
       - name: Run ASan+UBSan primitive & Lemma 5.2 test harness
         run: make verify-fuzz CXX=${{ matrix.compiler }}
 
-      - name: Independent zero-float verification of W_cal24 + Region M1 + static Region M0 cert (+ tamper test)
+      - name: Standalone zero-float verification of W_cal24 + Region M1 + static Region M0 cert (+ tamper test)
         run: make verify-cert-m CXX=${{ matrix.compiler }}
 
       - name: Certify W_cal24 + Region M1 + Region M0 via online prover

@@ -1,12 +1,16 @@
 # Development & Verification History
 
-## `v1.1.0` (2026-12-17) — Two-Layer Static Certificate Architecture, Standalone Zero-Float Verifier & Formal Definition Tightening
+### Post-`v1.1.0` Pre-Submission Manuscript Refinements (PR #2, by `87Bond`) & Doc Alignment
+- **Framework attribution & prior-work accuracy (`paper/main.tex`):** Explicitly credited Keller (`arXiv:2609.21968`, §3.2–3.5, Lemmas 3.2–3.6, eq. (3.5), App. A) across Lemmas 3.1, 3.2, 5.1, 5.3 and the box-subdivision framework, separated prior framework vs. new contributions before Theorem 1.1, corrected the convex upper-bound chain (NPL 1992 `0.27524` $\to$ Wang 2006 `0.270912` $\to$ Wetzel $\pi/12$ $\to$ Keller `0.24633...`; noting Norwood–Poole 2003 `0.260437` is non-convex), tightened the Abstract, scoped `[0.24, 0.24633...]` to $\alpha = M_\pm$ only, marked floating-point observations explicitly, added Appendix B's `Code and data availability` paragraph and `verify_cert.cpp` function map, and clarified that `verify_cert.cpp` shares its exact `__int128` arithmetic kernel with the prover.
+- **Repository metadata alignment:** Aligned `README.md`, `.zenodo.json`, `HISTORY.md`, `Makefile`, and `.github/workflows/verify.yml` wording with the merged PR #2 manuscript (zero changes to SHA-pinned `code/`, `certs/`, or `logs/`).
+
+## `v1.1.0` (2026-12-17) — Two-Layer Static Certificate Architecture, Standalone Zero-Float Checker & Formal Definition Tightening
 
 - **Two-layer verification split (`code/emit_cert.cpp` + `code/verify_cert.cpp`):**
-  - Added Layer-2 standalone verifier `code/verify_cert.cpp` (SHA-256 `9dd8db18ff811d26cdf6a986cf00b16f4ce5361a6d19328e0fdceaecfda20bb0`): pure ISO C++17 (`-Wall -Wextra -Werror -UNDEBUG`), containing **zero `double`/`float` types, zero `<cmath>` calls, zero convex-hull/Frank–Wolfe heuristics, and zero external dependencies** (enforced in `Makefile` and GitHub Actions CI).
+  - Added Layer-2 standalone checker `code/verify_cert.cpp` (SHA-256 `9dd8db18ff811d26cdf6a986cf00b16f4ce5361a6d19328e0fdceaecfda20bb0`): pure ISO C++17 (`-Wall -Wextra -Werror -UNDEBUG`), containing **zero `double`/`float` types, zero `<cmath>` calls, zero convex-hull/Frank–Wolfe heuristics, and zero external dependencies** (enforced in `Makefile` and GitHub Actions CI), sharing its exact `__int128` arithmetic kernel with the prover.
   - Added Layer-1 prover/emitter `code/emit_cert.cpp` (SHA-256 `9851d754cc743d455f07e67ac6eb3e1619cd3fde3bcfde3ba033d36912798400`) serializing compact, parent-before-child topologically ordered binary proof certificates (`MW24CERT` v1).
   - Generated and compressed all five static binary certificates on the 122-core AMD EPYC 9354 server (`969 MB` total `.bin.gz`: `cert_M0.bin.gz` 23 KB, `cert_L.bin.gz` 40 MB, `cert_R1.bin.gz` 463 MB, `cert_R2A.bin.gz` 211 MB, `cert_R2B.bin.gz` 255 MB; all five published on Release `v1.1.0` with full hashes in `CERT_SHA256SUMS`, and `certs/cert_M0.bin.gz` tracked in-repo).
-  - Independently replayed **100% of all six regions** from gzip streams (`gzip -dc cert_*.bin.gz | ./verify_cert * -`) in **`255.40s` (`4.26 min`)** (`M1` 3.56s, `M0` 1.19s, `L` 7.38s, `R1` 128.56s, `R2A` 50.47s, `R2B` 64.25s), confirming bit-for-bit identical leaf and node counts (`60,745,294` leaves, `121,750,791` nodes + 9 slabs), zero missing/orphan/duplicate chunks, and instant rejection under single-byte tamper tests.
+  - Replayed **100% of all six regions** from gzip streams (`gzip -dc cert_*.bin.gz | ./verify_cert * -`) in **`255.40s` (`4.26 min`)** (`M1` 3.56s, `M0` 1.19s, `L` 7.38s, `R1` 128.56s, `R2A` 50.47s, `R2B` 64.25s), confirming bit-for-bit identical leaf and node counts (`60,745,294` leaves, `121,750,791` nodes + 9 slabs), zero missing/orphan/duplicate chunks, and instant rejection under single-byte tamper tests.
 - **Unconditional definitions & continuous-to-finite rigor in `paper/main.tex`:**
   - Formalized $\mathcal{A}_1$, $\lambda_2$, $M_\pm$, and $M_+$ with explicit set-theoretic quantifiers in the Abstract, Introduction, and Theorem 1.1 (no compactness, closedness, boundedness, or symmetry assumed; arbitrary convex covers reduced to compact closures via Lemma 3.2 and $\lambda_2(\partial C)=0$).
   - Added explicit continuous-to-finite monotonicity/inclusion proofs for Region M0 (Proposition 4.4) and box-uniform geometric soundness for Regions L/R (Section 5), plus Table 5 and full SHA-256 manifest in Appendix B (14-page `paper/main.pdf`, 0 warnings / 0 overfulls).
@@ -58,7 +62,7 @@ The prior `0.2396` proof (`seal_023960_exact.cpp`, 13 worms, 7 cap-worms, $\thet
 4. **Dependency-Free C++17 Work-Stealing Scheduler (L2118–2214):** Pure `<thread>` / `<mutex>` / `<condition_variable>` work-stealing over a shared `std::vector<Box9>` with exact binary-tree conservation assertions.
 
 ### White-Box Soundness Audit & Cross-Check (2026-12-16)
-Full 2,238-line white-box audit + 6-suite ASan/UBSan test harness (`code/verify_primitives_fuzz.cpp`, `logs/verify_primitives_fuzz.log`; it `#include`s the verifier and tests its functions directly) confirmed **zero soundness defects** (including `38,850` adversarial $(A_+, A_-)$ checks on Lemma 5.2 with 0 violations).
+Full 2,238-line white-box audit + 6-suite ASan/UBSan test harness (`code/verify_primitives_fuzz.cpp`, `logs/verify_primitives_fuzz.log`; it `#include`s the online prover and tests its functions directly) confirmed **zero soundness defects** (including `38,850` adversarial $(A_+, A_-)$ checks on Lemma 5.2 with 0 violations).
 
 #### Transparent Record of Cosmetic Stale Comments in `code/seal_02400_exact.cpp`
 Archived **verbatim** so SHA-256 matches all five certification logs byte-for-byte; three non-functional comments carry legacy wording:
