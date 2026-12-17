@@ -1,6 +1,13 @@
 # Development & Verification History
 
-### Post-`v1.1.0` Pre-Submission Manuscript Refinements (PR #2, by `87Bond`) & Doc Alignment
+## `v1.1.2` (2026-12-17) — Embed Zenodo Software Archive & Standalone Preprint DOIs
+
+- **Zenodo permanent DOIs minted & cross-linked:**
+  - **Software Archive Concept DOI:** `10.5281/zenodo.25318256` (initially minted on Release `v1.1.1` as version DOI `10.5281/zenodo.25318257`; resolves automatically to latest release `v1.1.2`).
+  - **Standalone Preprint DOI:** `10.5281/zenodo.25318279` (`paper/main.pdf`, CC BY 4.0).
+  - Embedded both DOIs into `paper/main.tex` (Appendix B `Code and data availability`), `paper/main.pdf`, `README.md` (badges + metadata + BibTeX), `CITATION.cff`, and `.zenodo.json` (`related_identifiers`), with zero changes to SHA-pinned `code/`, `certs/`, or `logs/`.
+
+## `v1.1.1` (2026-12-17) — Pre-Submission Manuscript Refinements (PR #2, by `87Bond`) & Doc Alignment
 - **Framework attribution & prior-work accuracy (`paper/main.tex`):** Explicitly credited Keller (`arXiv:2609.21968`, §3.2–3.5, Lemmas 3.2–3.6, eq. (3.5), App. A) across Lemmas 3.1, 3.2, 5.1, 5.3 and the box-subdivision framework, separated prior framework vs. new contributions before Theorem 1.1, corrected the convex upper-bound chain (NPL 1992 `0.27524` $\to$ Wang 2006 `0.270912` $\to$ Wetzel $\pi/12$ $\to$ Keller `0.24633...`; noting Norwood–Poole 2003 `0.260437` is non-convex), tightened the Abstract, scoped `[0.24, 0.24633...]` to $\alpha = M_\pm$ only, marked floating-point observations explicitly, added Appendix B's `Code and data availability` paragraph and `verify_cert.cpp` function map, and clarified that `verify_cert.cpp` shares its exact `__int128` arithmetic kernel with the prover.
 - **Repository metadata alignment:** Aligned `README.md`, `.zenodo.json`, `HISTORY.md`, `Makefile`, and `.github/workflows/verify.yml` wording with the merged PR #2 manuscript (zero changes to SHA-pinned `code/`, `certs/`, or `logs/`).
 

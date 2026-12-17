@@ -4,8 +4,14 @@
 [![License: CC BY 4.0 (Manuscript)](https://img.shields.io/badge/Manuscript-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Verification: 100% Certified](https://img.shields.io/badge/Verification-100%25%20Certified%20(__int128)-brightgreen.svg)](logs/)
 [![CI](https://github.com/nut109/moser-worm-02400-lower-bound/actions/workflows/verify.yml/badge.svg)](https://github.com/nut109/moser-worm-02400-lower-bound/actions/workflows/verify.yml)
+[![Preprint DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25318279.svg)](https://doi.org/10.5281/zenodo.25318279)
+[![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25318256.svg)](https://doi.org/10.5281/zenodo.25318256)
 
-**Authors:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620)), Shibo Zheng (`2023151610075@stu.scu.edu.cn`, ORCID: [0009-0006-4347-0098](https://orcid.org/0009-0006-4347-0098))
+**Authors:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620)), Shibo Zheng (`2023151610075@stu.scu.edu.cn`, ORCID: [0009-0006-4347-0098](https://orcid.org/0009-0006-4347-0098))  
+**Repository:** [github.com/nut109/moser-worm-02400-lower-bound](https://github.com/nut109/moser-worm-02400-lower-bound)  
+**Preprint (Zenodo DOI):** [10.5281/zenodo.25318279](https://doi.org/10.5281/zenodo.25318279)  
+**Software Archive (Zenodo Concept DOI):** [10.5281/zenodo.25318256](https://doi.org/10.5281/zenodo.25318256)  
+**Manuscript:** [paper/main.pdf](paper/main.pdf) (14 pages, LaTeX source in [paper/main.tex](paper/main.tex))
 
 Mathematical manuscript, **two-layer zero-floating-point signed 128-bit integer (`__int128`) verification architecture** (prover/emitter `code/emit_cert.cpp` + standalone zero-float checker `code/verify_cert.cpp` containing **zero `double`/`float`/`<cmath>` and zero search heuristics**), online prover `code/seal_02400_exact.cpp`, a 6-suite ASan/UBSan test harness, independent Python sanity checks (`checks/`), static binary certificates (`MW24CERT` v1, 969 MB compressed across Release `v1.1.0`), and verbatim provenance-stamped certification logs proving that every convex subset $C \subset \mathbb{R}^2$ (no compactness, closedness, boundedness, or symmetry assumed) covering every unit-length rectifiable arc under $E(2) = \mathbb{R}^2 \rtimes O(2)$ has area $\lambda_2(C) \ge 0.24$, and hence
 
@@ -75,7 +81,7 @@ moser-worm-02400-lower-bound/
 ├── Makefile                           # One-command build, verify, static cert verification, full run, and PDF build
 ├── SHA256SUMS                         # Cryptographic manifest of verified code, certs/cert_M0.bin.gz, and all 12 logs
 ├── CERT_SHA256SUMS                    # Cryptographic manifest of emit_cert.cpp, verify_cert.cpp, and all 5 Release v1.1.0 .bin.gz certs
-├── CITATION.cff                       # Machine-readable citation metadata (v1.1.0)
+├── CITATION.cff                       # Machine-readable citation metadata (v1.1.2, with Zenodo DOIs)
 ├── .zenodo.json                       # Zenodo archive metadata
 ├── HISTORY.md                         # Development history (0.2396 -> 0.2400) and white-box audit log
 └── LICENSE                            # MIT License (code & logs); manuscript under CC BY 4.0
@@ -146,7 +152,9 @@ python3 checks/check_wdef.py
   title        = {A Zero-Float Computer-Assisted Lower Bound of 0.24 for Moser's Convex Worm Problem},
   year         = {2026},
   month        = dec,
-  note         = {Release v1.1.0; manuscript, two-layer zero-float \_\_int128 certificate checker, static MW24CERT v1 certificates, independent Python checks, and complete certification logs},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25318279},
+  note         = {Standalone preprint DOI 10.5281/zenodo.25318279; software archive Concept DOI 10.5281/zenodo.25318256 (two-layer zero-float \_\_int128 certificate checker, static MW24CERT v1 certificates on Release v1.1.0, independent Python checks, and complete certification logs)},
   howpublished = {\url{https://github.com/nut109/moser-worm-02400-lower-bound}}
 }
 ```
